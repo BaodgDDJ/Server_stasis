@@ -1,0 +1,11 @@
+{
+  "itemGroup.serverstasis": "Example Mod Tab",
+  
+  "serverstasis.configuration.title": "Server Stasis Configs",
+  "serverstasis.configuration.section.serverstasis.common.toml": "Server Stasis Configs",
+  "serverstasis.configuration.section.serverstasis.common.toml.title": "Server Stasis Configs",
+  "serverstasis.configuration.items": "Item List",
+  "serverstasis.configuration.logDirtBlock": "Log Dirt Block",
+  "serverstasis.configuration.magicNumberIntroduction": "Magic Number Text",
+  "serverstasis.configuration.magicNumber": "Magic Number"
+}
