@@ -1,91 +1,93 @@
 package com.hro.serverstasis;
 
-import net.minecraft.server.MinecraftServer;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.commands.CommandSourceStack;
+import com.mojang.logging.LogUtils;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-
+import org.slf4j.Logger;
 
 @Mod(ServerStasis.MODID)
-public class ServerStasis {
-    public static final String MODID = "serverstasis";
-    private int logoutDelay = -1;
-    private MinecraftServer server;
-    private boolean paused = false;
+public final class ServerStasis {
 
-    public ServerStasis() {
-        // Register this class to receive NeoForge events
+    public static final String MODID = "serverstasis";
+    public static final Logger LOGGER = LogUtils.getLogger();
+
+    private final StasisController controller = new StasisController();
+
+    public ServerStasis(ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, StasisConfig.SPEC, "serverstasis-common.toml");
+
+        NeoForge.EVENT_BUS.unregister(this);
         NeoForge.EVENT_BUS.register(this);
+
+        LOGGER.info("[ServerStasis] Stability Edition 1.1.0 initialized.");
     }
 
     @SubscribeEvent
-    public void onServerStart(ServerStartingEvent event) {
-        // Save reference to the server instance
-        server = event.getServer();
-        
-        int players = server.getPlayerList().getPlayerCount();
-    if (players == 0) {
-        paused = true;
-        freezeServer(); // Freeze server in start
-        System.out.println("[ServerStasis] Server started with no players. Freezing tick.");
-      }
+    public void onServerStarted(ServerStartedEvent event) {
+        controller.start(event.getServer());
     }
-    
+
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
-    if (logoutDelay > 0) {
-        logoutDelay--;
-    } else if (logoutDelay == 0) {
-        logoutDelay = -1;
-        updateTicking(); // Now safe to check player count
+        controller.tick(event.getServer());
     }
-}
 
     @SubscribeEvent
     public void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
-        updateTicking();
+        controller.playerJoined();
     }
 
     @SubscribeEvent
     public void onPlayerLeave(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (server == null) return;
-        logoutDelay = 20; // wait 1 second before checking player count
+        controller.playerLeft();
     }
 
-    private void updateTicking() {
-        if (server == null) return;
-
-        int players = server.getPlayerList().getPlayerCount();
-
-        if (players == 0 && !paused) {
-            paused = true;
-            System.out.println("[ServerStasis] No players online. Freezing tick.");
-            freezeServer(); // Freeze
-        } else if (players > 0 && paused) {
-            paused = false;
-            System.out.println("[ServerStasis] Player joined. Unfreezing tick.");
-            unfreezeServer(); // Unfreeze
-        }
+    @SubscribeEvent
+    public void onServerStopping(ServerStoppingEvent event) {
+        controller.stopping();
     }
-    
-private void freezeServer() {
-    if (server == null) return;
-    CommandSourceStack commandSource = server.createCommandSourceStack();
-    server.getCommands().performPrefixedCommand(commandSource, "tick freeze");
-}
 
-private void unfreezeServer() {
-    if (server == null) return;
-    CommandSourceStack commandSource = server.createCommandSourceStack();
-    server.getCommands().performPrefixedCommand(commandSource, "tick unfreeze");
-   
-}
-    
-}
+    @SubscribeEvent
+    public void onServerStopped(ServerStoppedEvent event) {
+        controller.stop();
+    }
 
+    @SubscribeEvent
+    public void registerCommands(RegisterCommandsEvent event) {
+        event.getDispatcher().register(
+            Commands.literal("stasis")
+                .requires(source -> source.hasPermission(3))
+                .then(Commands.literal("status").executes(context -> {
+                    String message = controller.status();
+                    context.getSource().sendSuccess(() -> Component.literal(message), false);
+                    return 1;
+                }))
+                .then(Commands.literal("enable").executes(context -> {
+                    String message = controller.enable();
+                    context.getSource().sendSuccess(() -> Component.literal(message), true);
+                    return 1;
+                }))
+                .then(Commands.literal("disable").executes(context -> {
+                    String message = controller.disable();
+                    context.getSource().sendSuccess(() -> Component.literal(message), true);
+                    return 1;
+                }))
+                .then(Commands.literal("resume").executes(context -> {
+                    String message = controller.resume();
+                    context.getSource().sendSuccess(() -> Component.literal(message), true);
+                    return 1;
+                }))
+        );
+    }
+}
