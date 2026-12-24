@@ -6,6 +6,21 @@
 
 Server Stasis 基于 Hrodebert81 的 Server Stasis 1.0.0（MIT License）。1.2.0 在本地 1.1.0「Stability Edition」六轮稳定性修订的基础上，补齐完整资源与构建工程，并把状态机变成可自动测试、可重复构建、可校验产物的发布版本。
 
+## 📦 版本与下载
+
+项目同时维护两条清晰的版本线，两个版本都有独立标签、GitHub Release、主 Jar、源码 Jar 与 SHA-256 校验文件：
+
+| 版本 | 定位 | 运行 / 构建基线 | 维护位置与下载 |
+|---|---|---|---|
+| **V1.2.0**（Latest，推荐新部署） | 最新正式版，包含最新功能与构建基线 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | [`main`](https://github.com/BaodgDDJ/Server_stasis/tree/main) · [Release v1.2.0](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.0) |
+| **V1.1.0 — Stability Edition**（维护线） | 为希望保持在 V1.1.0 保守基线、同时获得稳定性修订与质量门禁的服主维护 | 构建基线 NeoForge `21.1.194`；Minecraft `[1.21.1]`；NeoForge `[21.1.0,)`；JDK 21 | [`release/1.1.0`](https://github.com/BaodgDDJ/Server_stasis/tree/release/1.1.0) · [Release v1.1.0](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.1.0) |
+
+维护策略：
+
+- **V1.2.x** 是默认开发主线，承载新功能、新依赖基线与持续质量改进。
+- **`release/1.1.0`** 保留六轮 Stability Edition 修订与 V1.1.0 的 NeoForge `21.1.194` / Minecraft `1.21.1` 基线，只回移稳定性、兼容性、安全性、测试和构建修复。V1.1.0 的 GitHub Release 明确标记为**非 Latest**，不会取代 V1.2.0。
+- 每个 Release 均附 `serverstasis-<version>.jar`、`serverstasis-<version>-sources.jar`、`serverstasis-<version>.jar.sha256`；运行只安装主 Jar。下载后请用校验文件验证完整性，并为所选基线备份世界与模组列表。
+
 ## v1.2.0 做了什么
 
 - **恢复完整工程**：将上游仓库的 logo、语言文件、许可证、`.gitignore`、Gradle Wrapper 和 GitHub Actions 工作流与本地稳定性源码合并，版本统一为 `1.2.0`。
@@ -119,6 +134,12 @@ Linux/macOS 使用 `./gradlew`，Windows 使用 `.\gradlew.bat`。构建产物�
 - `build` 矩阵：`ubuntu-latest`、`windows-latest`，使用 Temurin JDK 21 与 `gradle/actions/setup-gradle`，执行 `clean build`（包含单元测试与 Jar 校验）。
 - 成功时上传 Jar、源码 Jar 与校验和，保留 30 天；失败时额外上传测试与构建报告，保留 7 天。
 - 推送 `v*` 标签且两个平台都成功后，`release` 任务校验 `v${GITHUB_REF_NAME}` 等于 `gradle.properties` 的 `mod_version`，用内置 `GITHUB_TOKEN` 创建 GitHub Release 并附加 Linux 产物。
+
+## 多 Agent 协作与风险控制
+
+项目内置 [ServerStasis 构建验证 Skill](.github/skills/serverstasis-build-verification/SKILL.md)，用于构建、CI、发布和多 Agent 交接时统一证据口径。
+
+提交拉取请求前请使用 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md)，并按 [风险与交接管理](RISK_MANAGEMENT.md) 记录责任人、证据、剩余风险、阻断项和回滚点。不得把“未尝试”“权限拒绝”“本地通过”“CI通过”“专用服务端通过”和“生产客户端验证通过”混为一谈。
 
 发布新版本时：更新 `gradle.properties` 的 `mod_version`（以及 `ServerStasis` 初始化日志/源码 Jar 名称对应的版本）、更新文档、运行 `clean build`、提交、打签名标签并推送：
 
