@@ -7,6 +7,11 @@ plugins {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+java {
+    // Also publish a readable source archive next to the mod jar.
+    withSourcesJar()
+}
+
 version = mod_version
 group = mod_group_id
 
@@ -51,6 +56,14 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
     mavenLocal()
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testImplementation 'org.slf4j:slf4j-api:2.0.16'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'org.slf4j:slf4j-simple:2.0.16'
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -92,6 +105,114 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes(
+            'Implementation-Title': mod_name,
+            'Implementation-Version': project.version,
+            'Implementation-Vendor': mod_authors
+        )
+    }
+}
+
+// Byte-for-byte reproducible archives: stable entry order and no timestamps.
+tasks.withType(org.gradle.api.tasks.bundling.AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+        showStandardStreams = false
+    }
+}
+
+// Release gate: the distributable jar must contain the expanded metadata,
+// compiled mod classes and both resources, and its checksum is emitted for
+// local verification and CI artifact upload.
+def mainJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def expectedVersion = project.version.toString()
+def expectedArtifact = "${mod_id}-${expectedVersion}.jar"
+
+tasks.register('verifyJar') {
+    group = 'verification'
+    description = 'Verifies the distributable mod jar and writes its SHA-256 checksum.'
+    dependsOn tasks.named('jar', Jar)
+    inputs.file(mainJar)
+
+    doLast {
+        def file = mainJar.get().asFile
+        if (!file.isFile() || file.length() < 1_000_000L) {
+            throw new GradleException("Expected a complete mod jar at ${file}, got ${file.exists() ? file.length() + ' bytes' : 'missing file'}")
+        }
+        if (file.name != expectedArtifact) {
+            throw new GradleException("Unexpected jar name: ${file.name}; expected ${expectedArtifact}")
+        }
+
+        def requiredEntries = [
+            'META-INF/MANIFEST.MF',
+            'META-INF/neoforge.mods.toml',
+            'com/hro/serverstasis/ServerStasis.class',
+            'com/hro/serverstasis/StasisConfig.class',
+            'com/hro/serverstasis/StasisController.class',
+            'com/hro/serverstasis/StasisHost.class',
+            'com/hro/serverstasis/StasisSettings.class',
+            'serverstasis/logo.png',
+            'assets/serverstasis/lang/en_us.json'
+        ]
+
+        def zip = new java.util.zip.ZipFile(file)
+        try {
+            def names = zip.entries().collect { it.name } as Set
+            def missing = requiredEntries.findAll { !names.contains(it) }
+            if (!missing.isEmpty()) {
+                throw new GradleException("Jar is missing required entries: ${missing}; present: ${names.sort()}")
+            }
+
+            def metadata = zip.getInputStream(zip.getEntry('META-INF/neoforge.mods.toml')).getText('UTF-8')
+            def expectedMetadata = [
+                'modLoader="javafml"',
+                'modId="serverstasis"',
+                "version=\"${expectedVersion}\"",
+                'displayName="Server Stasis"',
+                'logoFile="serverstasis/logo.png"',
+                'environment="SERVER"',
+                'modId="neoforge"',
+                'modId="minecraft"'
+            ]
+            def metadataProblems = expectedMetadata.findAll { !metadata.contains(it) }
+            if (!metadataProblems.isEmpty()) {
+                throw new GradleException("Expanded neoforge.mods.toml is missing ${metadataProblems}.\n${metadata}")
+            }
+            if (metadata.contains('${')) {
+                throw new GradleException("Expanded neoforge.mods.toml still contains an unresolved placeholder.\n${metadata}")
+            }
+        } finally {
+            zip.close()
+        }
+
+        def digest = java.security.MessageDigest.getInstance('SHA-256')
+        file.withInputStream { stream ->
+            byte[] buffer = new byte[65536]
+            int read
+            while ((read = stream.read(buffer)) > 0) {
+                digest.update(buffer, 0, read)
+            }
+        }
+        def sha256 = digest.digest().collect { String.format('%02x', it & 0xff) }.join()
+        def checksum = new File(file.parentFile, file.name + '.sha256')
+        checksum.setText("${sha256}  ${file.name}\n", 'US-ASCII')
+        logger.lifecycle("Verified ${file.name}: ${file.length()} bytes, SHA-256 ${sha256}")
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('verifyJar')
 }
 
 idea {
