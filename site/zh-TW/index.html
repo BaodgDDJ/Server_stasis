@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-TW" data-locale="zh-TW" data-root="../" data-label-menu-open="開啟導覽選單" data-label-menu-close="關閉導覽選單">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Server Stasis — 無人上線時，讓世界靜靜歇息</title>
+  <meta name="description" content="專為 Minecraft 1.21.1 打造的輕量伺服器端 NeoForge 模組。Server Stasis 會在全服空無一人時凍結世界刻，並在玩家回來時瞬間喚醒。">
+  <meta name="theme-color" content="#061524">
+  <meta name="color-scheme" content="dark">
+  <meta name="author" content="BaodgDDJ and Server Stasis contributors">
+  <meta name="generator" content="Server Stasis static site generator">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Server Stasis">
+  <meta property="og:title" content="Server Stasis — 無人上線時，讓世界靜靜歇息">
+  <meta property="og:description" content="專為 Minecraft 1.21.1 打造的輕量伺服器端 NeoForge 模組。Server Stasis 會在全服空無一人時凍結世界刻，並在玩家回來時瞬間喚醒。">
+  <meta property="og:url" content="https://baodgddj.github.io/Server_stasis/zh-TW/">
+  <meta property="og:image" content="https://baodgddj.github.io/Server_stasis/assets/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Server Stasis 標誌：一個帶有電源符號的冰封伺服器方塊">
+  <meta property="og:locale" content="zh_TW">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Server Stasis — 無人上線時，讓世界靜靜歇息">
+  <meta name="twitter:description" content="專為 Minecraft 1.21.1 打造的輕量伺服器端 NeoForge 模組。Server Stasis 會在全服空無一人時凍結世界刻，並在玩家回來時瞬間喚醒。">
+  <meta name="twitter:image" content="https://baodgddj.github.io/Server_stasis/assets/og-cover.png">
+  <link rel="canonical" href="https://baodgddj.github.io/Server_stasis/zh-TW/">
+  <link rel="alternate" hreflang="en" href="https://baodgddj.github.io/Server_stasis/">
+  <link rel="alternate" hreflang="zh-CN" href="https://baodgddj.github.io/Server_stasis/zh-CN/">
+  <link rel="alternate" hreflang="zh-TW" href="https://baodgddj.github.io/Server_stasis/zh-TW/">
+  <link rel="alternate" hreflang="ja" href="https://baodgddj.github.io/Server_stasis/ja/">
+  <link rel="alternate" hreflang="ko" href="https://baodgddj.github.io/Server_stasis/ko/">
+  <link rel="alternate" hreflang="es" href="https://baodgddj.github.io/Server_stasis/es/">
+  <link rel="alternate" hreflang="x-default" href="https://baodgddj.github.io/Server_stasis/">
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preload" href="../assets/logo-512.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="../assets/styles.css?v=1.0.0">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳至主要內容</a>
+
+  <div class="page-atmosphere" aria-hidden="true">
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="grid-haze"></div>
+    <canvas id="snowCanvas"></canvas>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-shell">
+      <a class="brand" href="#home" aria-label="Server Stasis">
+        <img src="../assets/logo-512.webp" width="38" height="38" alt="" class="brand-mark">
+        <span class="brand-copy"><strong>Server Stasis</strong><span class="brand-sub">STABILITY EDITION</span></span>
+      </a>
+
+      <nav class="nav-links" id="primaryNav" aria-label="Primary">
+        <a href="#features">功能</a>
+        <a href="#how">運作方式</a>
+        <a href="#versions">版本</a>
+        <a href="#quality">品質把關</a>
+        <a href="#community">社群</a>
+      </nav>
+
+      <div class="nav-actions">
+        <details class="lang-menu" id="langMenu">
+          <summary aria-label="選擇語言">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9z"/></svg>
+            <span>繁體中文</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="lang-options">
+            <a href="../" lang="en" hreflang="en" data-locale="en">English</a>
+            <a href="../zh-CN/" lang="zh-CN" hreflang="zh-CN" data-locale="zh-CN">简体中文</a>
+            <a href="./" lang="zh-TW" hreflang="zh-TW" data-locale="zh-TW" class="is-current" aria-current="page">繁體中文</a>
+            <a href="../ja/" lang="ja" hreflang="ja" data-locale="ja">日本語</a>
+            <a href="../ko/" lang="ko" hreflang="ko" data-locale="ko">한국어</a>
+            <a href="../es/" lang="es" hreflang="es" data-locale="es">Español</a>
+          </div>
+        </details>
+        <a class="ghost-btn nav-star" href="https://github.com/BaodgDDJ/Server_stasis" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path class="fill" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.53 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.13-1.45 3.07-1.15 3.07-1.15.61 1.54.23 2.68.11 2.96.72.78 1.16 1.78 1.16 3 0 4.3-2.63 5.25-5.13 5.52.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-controls="primaryNav" aria-expanded="false" aria-label="開啟導覽選單">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero section" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>開放原始碼 · NEOFORGE · 伺服器端</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="title-ice">Server</span> <span class="title-frost">Stasis</span>
+          </h1>
+          <p class="hero-kicker">讓世界靜靜歇息。</p>
+          <p class="hero-lede">專為 Minecraft 1.21.1 打造的輕量伺服器端模組。當最後一位玩家登出，Server Stasis 會悄悄凍結世界刻；只要有人回來，一切便在轉瞬間甦醒。</p>
+          <div class="hero-cta">
+            <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+              下載 v1.2.0
+            </a>
+            <a class="secondary-btn" href="#versions">
+              探索兩條版本線
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
+            </a>
+          </div>
+          <p class="hero-note">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>
+            免費且開放原始碼 · MIT 授權 · 無需安裝用戶端
+          </p>
+        </div>
+
+        <div class="hero-visual reveal" aria-label="世界刻視覺化">
+          <div class="hero-stage">
+            <div class="halo halo-back" aria-hidden="true"></div>
+            <div class="orbit orbit-one" aria-hidden="true"><i></i></div>
+            <div class="orbit orbit-two" aria-hidden="true"><i></i></div>
+            <div class="hero-art">
+              <picture>
+                <source type="image/webp" srcset="../assets/logo-512.webp 512w, ../assets/logo-1024.webp 1024w" sizes="(max-width: 900px) 68vw, 460px">
+                <img src="../assets/logo-1024.webp" width="1024" height="1024" alt="Server Stasis 標誌：一個帶有電源符號的冰封伺服器方塊" fetchpriority="high">
+              </picture>
+            </div>
+            <span class="ice-chip chip-one"><i></i>僅限伺服器端</span>
+            <span class="ice-chip chip-two"><i></i>瞬間喚醒</span>
+            <span class="ice-chip chip-three"><i></i>用戶端零設定</span>
+          </div>
+
+          <aside class="world-monitor" aria-label="世界監控">
+            <div class="monitor-top">
+              <span class="monitor-label"><span class="monitor-dot" aria-hidden="true"></span>世界監控</span>
+              <span class="monitor-code">AUTO_FROZEN</span>
+            </div>
+            <div class="monitor-grid">
+              <div class="monitor-cell">
+                <span class="monitor-caption">世界刻</span>
+                <strong class="monitor-tick-value"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v9"/><path d="M7.2 6.8a7.5 7.5 0 1 0 9.6 0"/></svg>休眠中</strong>
+              </div>
+              <div class="monitor-cell">
+                <span class="monitor-caption">線上玩家</span>
+                <strong>0</strong>
+              </div>
+              <div class="monitor-tick-bars" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="container hero-stats reveal">
+        <div class="stat"><strong>23</strong><span>確定性單元測試</span></div>
+        <div class="stat"><strong>2<span class="stat-times">×</span></strong><span>作業系統建置矩陣</span></div>
+        <div class="stat"><strong>0</strong><span>用戶端安裝</span></div>
+        <div class="stat"><strong>MIT</strong><span>開放原始碼，MIT</span></div>
+      </div>
+    </section>
+
+    <section class="section features" id="features">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span></span>為何選擇 Server Stasis</p>
+          <h2>無人時靜謐，關鍵時甦醒。</h2>
+          <p class="section-intro">無論是三五好友的小圈圈，還是熱鬧的玩家社群伺服器，都能在不改變遊戲手感的前提下，讓空無一人的世界不再白白消耗 CPU。</p>
+        </header>
+        <div class="feature-grid">
+          <article class="feature-card feature-card--hero reveal">
+            <div class="feature-glow" aria-hidden="true"></div>
+            <div class="feature-top">
+              <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5 4.2 17.5M8.5 4 12 7.5 15.5 4M8.5 20 12 16.5l3.5 3.5M4 10l2.2 2L4 14M20 10l-2.2 2 2.2 2"/></svg></span>
+              <span class="feature-index">01</span>
+            </div>
+            <h3>無人時自動凍結</h3>
+            <p>當最後一位玩家離開，且你設定的延遲時間過去後，世界刻便會透過 Minecraft 本身的刻速率控制機制凍結。沒有玩家，就不虛耗任何一刻。</p>
+            <div class="feature-demo-lines" aria-hidden="true"><span>players=0</span><span>→</span><span class="hl">tick.frozen = true</span></div>
+          </article>
+          <article class="feature-card feature-card--hero reveal">
+            <div class="feature-glow feature-glow--green" aria-hidden="true"></div>
+            <div class="feature-top">
+              <span class="feature-icon feature-icon--green"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M7.2 6.8a7.5 7.5 0 1 0 9.6 0"/></svg></span>
+              <span class="feature-index">02</span>
+            </div>
+            <h3>瞬間喚醒</h3>
+            <p>玩家一登入，就會立即解除模組本身施加的凍結——即使世界沉睡期間，模組已在設定中被停用也一樣。</p>
+            <div class="feature-demo-lines" aria-hidden="true"><span>player.join()</span><span>→</span><span class="hl hl-green">world.resume()</span></div>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-top">
+              <span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h5M11 17h5"/></svg></span>
+              <span class="feature-index">03</span>
+            </div>
+            <h3>僅限伺服器端</h3>
+            <p>模組在伺服器上執行，並在中繼資料中宣告自身為伺服器端模組。玩家的用戶端無須安裝任何東西。</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-top">
+              <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+              <span class="feature-index">04</span>
+            </div>
+            <h3>掌控權在你手上</h3>
+            <p>預設情況下，Server Stasis 會尊重管理員的 <code>/tick freeze</code> 指令；你也可以設定 <code>respectManualFreeze=false</code>，讓 Server Stasis 接管外部的凍結。</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-top">
+              <span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></span>
+              <span class="feature-index">05</span>
+            </div>
+            <h3>分秒盡收眼底</h3>
+            <p>透過 <code>/stasis status</code> 掌握即時狀態、凍結控制權歸屬、總計數據、失敗紀錄，以及目前或累計的凍結時長。</p>
+          </article>
+          <article class="feature-card feature-card--wide reveal">
+            <div class="feature-wide-copy">
+              <div class="feature-top">
+                <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h14"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="20" cy="12" r="2"/></svg></span>
+                <span class="feature-index">06</span>
+              </div>
+              <h3>依你的需求調校</h3>
+              <p>寬限期、空服延遲、重試退避、凍結前存檔、檢查間隔與除錯日誌——全都在同一個 TOML 設定檔中調整。</p>
+            </div>
+            <div class="config-peek" aria-hidden="true">
+              <div class="config-peek-head"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><code>serverstasis-common.toml</code></div>
+              <pre><span class="c-key">emptyDelaySeconds</span> = <span class="c-num">60</span>
+<span class="c-key">startupGraceSeconds</span> = <span class="c-num">120</span>
+<span class="c-key">respectManualFreeze</span> = <span class="c-bool">true</span>
+<span class="c-key">saveBeforeFreeze</span> = <span class="c-bool">true</span>
+<span class="c-key">debug</span> = <span class="c-bool">false</span></pre>
+            </div>
+          </article>
+        </div>
+        <p class="features-footnote reveal">兩條持續維護的版本線，指令與設定項目皆保持一致。</p>
+      </div>
+    </section>
+
+    <section class="section how" id="how">
+      <div class="container">
+        <header class="section-head section-head--center reveal">
+          <p class="eyebrow"><span></span>運作原理</p>
+          <h2>從空服到凍結的刻——再復甦運轉。</h2>
+          <p class="section-intro">按下按鈕，親手操作模組在真實伺服器上所使用的同一套狀態機。這個迷你示範會在你的瀏覽器中本機執行。</p>
+        </header>
+        <div class="how-grid">
+          <ol class="steps reveal">
+            <li class="step">
+              <span class="step-num">01</span>
+              <div><h3>寬限期</h3><p>伺服器啟動時會先保留一段安全緩衝時間，讓世界完成載入，之後才會開始空服倒數。</p></div>
+            </li>
+            <li class="step">
+              <span class="step-num">02</span>
+              <div><h3>空服倒數</h3><p>在線上沒有玩家時，控制器會從你設定的 emptyDelaySeconds 開始倒數。只要有玩家加入，倒數計時便會重置。</p></div>
+            </li>
+            <li class="step">
+              <span class="step-num">03</span>
+              <div><h3>凍結——或重試</h3><p>倒數結束時，控制器會視設定決定是否先儲存世界，再凍結刻迴圈。若凍結失敗，便會退避並安全地重試。</p></div>
+            </li>
+            <li class="step">
+              <span class="step-num">04</span>
+              <div><h3>登入即喚醒</h3><p>玩家登入時，會解除 Server Stasis 所持有的凍結。除非你選擇啟用接管，否則管理員從外部施加的凍結將原封不動。</p></div>
+            </li>
+          </ol>
+
+          <div class="demo-panel reveal" id="simulator" data-state="active"
+               data-running="RUNNING" data-frozen="FROZEN"
+               data-log-init="state=ACTIVE, players=1, frozen=false" data-log-counting="伺服器空無一人，將於 {seconds} 秒後凍結。" data-log-frozen="世界已凍結。凍結總次數={count}。" data-log-joined="世界已於 {seconds} 秒後恢復運作。"
+               data-live-active="世界運作中——刻正持續推進。" data-live-counting="伺服器空無一人——凍結倒數已開始。" data-live-frozen="世界已凍結——不再浪費任何一刻。" data-live-joined="歡迎回來——世界已恢復運作。" data-live-reset="示範已重設——目前一位玩家線上。">
+            <div class="demo-head">
+              <div>
+                <span class="demo-overline"><i></i>本機模擬——未連線至任何伺服器。</span>
+                <h3>狀態機實驗場</h3>
+              </div>
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+
+            <div class="demo-readout">
+              <div class="tick-orb" aria-hidden="true">
+                <div class="tick-orb-ring"></div>
+                <div class="tick-orb-core">
+                  <svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M7.2 6.8a7.5 7.5 0 1 0 9.6 0"/></svg>
+                </div>
+                <span class="tick-orb-spark s1"></span><span class="tick-orb-spark s2"></span><span class="tick-orb-spark s3"></span>
+              </div>
+              <div class="demo-metrics">
+                <div class="metric"><span>世界刻</span><strong id="demoTick" class="metric-status">RUNNING</strong></div>
+                <div class="metric"><span>線上玩家</span><strong id="demoPlayers">1</strong></div>
+                <div class="metric"><span>控制器狀態</span><code id="demoState">ACTIVE</code></div>
+                <div class="metric"><span>本次凍結</span><strong id="demoFrozenTime">0s</strong></div>
+              </div>
+            </div>
+
+            <div class="countdown-track" aria-hidden="true"><div class="countdown-fill" id="countdownFill"></div></div>
+            <p class="demo-live" id="demoLive" role="status" aria-live="polite">世界運作中——刻正持續推進。</p>
+
+            <div class="demo-actions">
+              <button class="demo-btn demo-btn--leave" id="demoLeave" type="button">
+                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>
+                最後一位玩家離開
+              </button>
+              <button class="demo-btn demo-btn--join" id="demoJoin" type="button" disabled>
+                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M14 17l5-5-5-5M19 12H7"/></svg>
+                玩家加入
+              </button>
+              <button class="demo-btn demo-btn--reset" id="demoReset" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+                重設示範
+              </button>
+            </div>
+
+            <div class="demo-console">
+              <div class="console-bar"><span>控制器日誌</span><span class="console-tag">LOCAL · SIMULATION</span></div>
+              <div class="console-lines" id="demoLog" role="log" aria-label="模擬控制器日誌"></div>
+            </div>
+            <p class="demo-note">示範用的計時已縮短為五秒。實際的計時、指令與規則皆取決於你的伺服器設定。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="install-band">
+      <div class="container">
+        <div class="install-head reveal">
+          <p class="eyebrow"><span></span>快速開始</p>
+          <h2>伺服器還沒暖機完，就已經安裝就緒。</h2>
+          <p>簡單三個步驟。不必設定用戶端、不必更動啟動器，更沒有多餘的麻煩。</p>
+        </div>
+        <div class="install-steps">
+          <article class="install-step reveal">
+            <span class="install-num">1</span>
+            <h3>下載並驗證</h3>
+            <p>挑選一個版本，下載主要 jar 檔，並與隨附的 SHA-256 校驗碼核對。</p>
+          </article>
+          <article class="install-step reveal">
+            <span class="install-num">2</span>
+            <h3>放進 mods/</h3>
+            <p>將 <code>serverstasis-1.2.0.jar</code>（或 1.1.0 維護版）放入 NeoForge 伺服器的 <code>mods/</code> 資料夾。</p>
+          </article>
+          <article class="install-step reveal">
+            <span class="install-num">3</span>
+            <h3>啟動伺服器</h3>
+            <p>Server Stasis 會在首次啟動時建立 <code>config/serverstasis-common.toml</code>。維持預設值即可，也可以自行調整倒數時間。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section versions" id="versions">
+      <div class="container">
+        <header class="section-head section-head--center reveal">
+          <p class="eyebrow"><span></span>選擇你的基準版本</p>
+          <h2>兩條維護版本線，一條清楚的升級路徑。</h2>
+          <p class="section-intro">兩個版本皆為開放原始碼、伺服器端模組，並通過相同的測試與驗證關卡。選擇最符合你伺服器的基準版本。</p>
+        </header>
+
+        <div class="version-grid">
+          <article class="version-card version-card--latest reveal">
+            <div class="version-aurora" aria-hidden="true"></div>
+            <div class="version-topline">
+              <span class="version-badge version-badge--latest">最新版 · 推薦</span>
+              <span class="version-vcode">v1.2.0</span>
+            </div>
+            <h3>Server Stasis 1.2.0</h3>
+            <p class="version-desc">最新版本。以 NeoForge 21.1.268 為建置基準，並宣告支援更廣泛的 Minecraft 1.21.1–1.21.x 範圍。</p>
+            <p class="version-tagline">適合新部署，以及採用現代 NeoForge 21.1.x 基準的伺服器。</p>
+            <ul class="version-tags">
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Minecraft [1.21.1, 1.22)</li>
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>NeoForge 21.1.268 建置版</li>
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>JDK 21 · Gradle 8.14.3</li>
+            </ul>
+            <div class="version-actions">
+              <a class="primary-btn primary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+                下載 v1.2.0
+              </a>
+              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">版本資訊<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
+            <div class="version-foot">
+              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>SHA-256 校驗碼</a>
+              <span class="version-stats">23 tests · 2 OS · MIT</span>
+            </div>
+          </article>
+
+          <article class="version-card version-card--maintenance reveal">
+            <div class="version-topline">
+              <span class="version-badge version-badge--maintenance">維護版本線</span>
+              <span class="version-vcode">v1.1.0</span>
+            </div>
+            <h3>Server Stasis 1.1.0 — 穩定性版本</h3>
+            <p class="version-desc">保守的維護版本線。保留原本的 NeoForge 21.1.194 建置基準與 Minecraft 1.21.1，同時持續獲得穩定性、安全性與 QA 回溯移植。</p>
+            <p class="version-tagline">適合想留在原始 1.1.0 基準、又不願被時代拋下的伺服器。</p>
+            <ul class="version-tags">
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Minecraft [1.21.1]</li>
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>NeoForge 21.1.194 建置版</li>
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>積極維護中</li>
+            </ul>
+            <div class="version-actions">
+              <a class="secondary-btn secondary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.1.0/serverstasis-1.1.0.jar" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+                下載 v1.1.0
+              </a>
+              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">版本資訊<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
+            <div class="version-foot">
+              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.1.0/serverstasis-1.1.0.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>SHA-256 校驗碼</a>
+              <a class="version-branch" href="https://github.com/BaodgDDJ/Server_stasis/tree/release/1.1.0" target="_blank" rel="noopener noreferrer">release/1.1.0<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
+          </article>
+        </div>
+
+        <div class="upgrade-note reveal">
+          <div class="upgrade-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+          <div><h3>還不確定該選哪一個嗎？</h3><p>新部署建議從 V1.2.0 開始。V1.1.0 則在其原始基準上持續獲得完整支援，適合保守升級。兩者皆隨附 23 項測試、經驗證的 jar 檔與校驗碼。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section quality" id="quality">
+      <div class="container quality-grid">
+        <div class="quality-copy">
+          <header class="section-head reveal">
+            <p class="eyebrow"><span></span>用證據說話，不空口承諾</p>
+            <h2>在無人看顧時，依然值得信賴。</h2>
+            <p class="section-intro">會凍結世界的模組，直接觸及伺服器的心跳。兩條版本線皆隨附自動化檢查、可重現的建置產物，以及完整記錄的驗證證據。</p>
+          </header>
+
+          <div class="quality-list">
+            <article class="quality-item reveal">
+              <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              <div><h3>23 項確定性單元測試</h3><p>控制器透過一個小型主機埠介面執行，時鐘與設定都能注入。狀態轉換全部在一般 JVM 上測試，不必啟動 Minecraft。</p></div>
+            </article>
+            <article class="quality-item reveal">
+              <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              <div><h3>在兩套作業系統上完成乾淨建置</h3><p>每次推送與 Pull Request 都會在 Ubuntu 與 Windows 上以 JDK 21 進行建置。建置產物與報告皆會上傳，以供追溯。</p></div>
+            </article>
+            <article class="quality-item reveal">
+              <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              <div><h3>每個 jar 都經過檢驗</h3><p>verifyJar 關卡會檢查版本中繼資料、類別、伺服器端環境、標誌與語言資源——最後產生 SHA-256 校驗碼。</p></div>
+            </article>
+            <article class="quality-item reveal">
+              <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              <div><h3>真實專用伺服器上的煙霧測試</h3><p>兩條版本線皆已在真實的無介面 NeoForge 伺服器上實際演練：自動凍結、凍結後的排程、指令、凍結時間統計，以及正常關機。</p></div>
+            </article>
+          </div>
+        </div>
+
+        <aside class="evidence-panel reveal">
+          <div class="evidence-glow" aria-hidden="true"></div>
+          <div class="evidence-window">
+            <div class="evidence-bar"><div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div><span>驗證快照</span></div>
+            <div class="evidence-lines">
+              <p><span class="ev-prompt">$</span> gradlew clean build</p>
+              <p><span class="ev-ok">✓</span> <span>23 / 23 項單元測試通過</span><b>PASS</b></p>
+              <p><span class="ev-ok">✓</span> <span>verifyJar 通過 · 建置產物已附校驗碼</span><b>PASS</b></p>
+              <p><span class="ev-ok">✓</span> <span>Ubuntu + Windows CI · 成功</span><b>PASS</b></p>
+              <p><span class="ev-ok">✓</span> <span>專用伺服器 · 凍結 → 恢復 → 正常關機</span><b>PASS</b></p>
+              <div class="evidence-contract">
+                <span>serverstasis-1.2.0.jar</span><span class="contract-line"></span><span>SHA-256</span><span class="contract-line"></span><span class="ev-ok">verified</span>
+              </div>
+            </div>
+          </div>
+          <div class="honesty-card">
+            <div class="honesty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="M12 8v5m0 3h.01"/></svg></div>
+            <div>
+              <h3>對邊界地帶，我們坦白以告。</h3>
+              <p>真實用戶端登入、磁碟 I/O 失敗注入、格式錯誤的 TOML 啟動，以及大型模組包共存等情境，在獲得實證之前都仍列於人工測試計畫中。專案儲存庫會如實記錄哪些項目已通過——以及哪些尚未測試。</p>
+              <div class="honesty-links">
+                <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/TEST_PLAN.md" target="_blank" rel="noopener noreferrer">閱讀測試計畫<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">閱讀變更紀錄<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/.github/workflows/build.yml" target="_blank" rel="noopener noreferrer">檢視 CI 工作流程<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section community" id="community">
+      <div class="container">
+        <div class="community-shell reveal">
+          <div class="community-stars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="community-copy">
+            <p class="eyebrow"><span></span>與我們一起成長</p>
+            <h2>小模組，大願景，攜手打造。</h2>
+            <p>Server Stasis 是 BaodgDDJ 的開放原始碼專案，建立於 Hrodebert81 的原創構想與成果之上。下一章——更多相容性、更多實證、更多語言——誠摯邀請貢獻者一同參與。</p>
+            <div class="community-cta">
+              <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="fill" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.53 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.13-1.45 3.07-1.15 3.07-1.15.61 1.54.23 2.68.11 2.96.72.78 1.16 1.78 1.16 3 0 4.3-2.63 5.25-5.13 5.52.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+                在 GitHub 上給顆星
+              </a>
+              <a class="secondary-btn" href="https://github.com/BaodgDDJ/Server_stasis/pulls" target="_blank" rel="noopener noreferrer">前往程式碼儲存庫</a>
+            </div>
+          </div>
+
+          <div class="community-cards">
+            <a class="community-card" href="https://github.com/BaodgDDJ/Server_stasis/pulls" target="_blank" rel="noopener noreferrer">
+              <span class="community-icon"><svg viewBox="0 0 24 24"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
+              <div><h3>與我們一起開發</h3><p>認領一項已列入追蹤的測試計畫項目、改良控制器，或強化相容性。從一個分支開始，並讓每一項主張都有對應的提交紀錄。</p><span class="community-link">提出 Pull Request<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span></div>
+            </a>
+            <a class="community-card" href="https://github.com/BaodgDDJ/Server_stasis/tree/main/site/i18n" target="_blank" rel="noopener noreferrer">
+              <span class="community-icon"><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2c0 4.5-2 7-5 8M5 8c1 2 3.2 3.7 6 4.5M13 20l3.8-9 3.7 9M14.4 17h6"/></svg></span>
+              <div><h3>翻譯這個頁面</h3><p>這個產品首頁由單純的 JSON 語言檔驅動。新增或潤飾一種語系，只需要一個 Pull Request。</p><span class="community-link">瀏覽翻譯檔案<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span></div>
+            </a>
+            <a class="community-card" href="https://github.com/BaodgDDJ/Server_stasis/blob/main/.github/skills/serverstasis-build-verification/SKILL.md" target="_blank" rel="noopener noreferrer">
+              <span class="community-icon"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3M8 14h8"/></svg></span>
+              <div><h3>分享實戰回報</h3><p>正在經營模組伺服器嗎？用你的模組包實測、記錄證據，協助讓下一個版本對所有人都更安全。</p><span class="community-link">閱讀驗證指南<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span></div>
+            </a>
+          </div>
+        </div>
+        <p class="community-thanks reveal">感謝每一位協助世界保持靜謐的測試者、翻譯者與伺服器經營者。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#home" aria-label="Server Stasis">
+          <img src="../assets/logo-512.webp" width="42" height="42" alt="" class="brand-mark">
+          <span class="brand-copy"><strong>Server Stasis</strong><span class="brand-sub">STABILITY EDITION</span></span>
+        </a>
+        <p class="footer-tagline">空無一人時靜謐，你準備好時隨時待命。</p>
+      </div>
+      <div class="footer-meta">
+        <a class="footer-release" href="https://github.com/BaodgDDJ/Server_stasis/releases/latest" target="_blank" rel="noopener noreferrer"><span></span>最新發佈版本：v1.2.0</a>
+        <p>MIT 授權 · 原創模組作者 Hrodebert81 · 由 BaodgDDJ 與貢獻者維護。</p>
+        <p class="footer-quiet">沒有追蹤器、沒有外部字型。只有一個關於靜謐模組的小小頁面。</p>
+      </div>
+      <div class="footer-actions">
+        <a class="footer-icon-btn" href="https://github.com/BaodgDDJ/Server_stasis" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="fill" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.53 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.13-1.45 3.07-1.15 3.07-1.15.61 1.54.23 2.68.11 2.96.72.78 1.16 1.78 1.16 3 0 4.3-2.63 5.25-5.13 5.52.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+        </a>
+        <a class="back-top" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">回到頁首<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></a>
+      </div>
+    </div>
+    <div class="container footer-bottom"><span>© Server Stasis · BaodgDDJ &amp; contributors</span><span>Minecraft is a trademark of Mojang Studios. Not an official Minecraft product.</span></div>
+  </footer>
+
+  <script src="../assets/app.js?v=1.0.0" defer></script>
+</body>
+</html>

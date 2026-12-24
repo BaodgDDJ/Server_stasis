@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="{{lang}}" data-locale="{{locale}}" data-root="{{root}}" data-label-menu-open="{{a11y.menuOpen}}" data-label-menu-close="{{a11y.menuClose}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{meta.title}}</title>
+  <meta name="description" content="{{meta.description}}">
+  <meta name="theme-color" content="#061524">
+  <meta name="color-scheme" content="dark">
+  <meta name="author" content="BaodgDDJ and Server Stasis contributors">
+  <meta name="generator" content="Server Stasis static site generator">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Server Stasis">
+  <meta property="og:title" content="{{meta.title}}">
+  <meta property="og:description" content="{{meta.description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{og_image}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{hero.logoAlt}}">
+  <meta property="og:locale" content="{{og_locale}}">
+  {{og_alternate_locales}}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{meta.title}}">
+  <meta name="twitter:description" content="{{meta.description}}">
+  <meta name="twitter:image" content="{{og_image}}">
+  <link rel="canonical" href="{{canonical}}">
+  {{alternate_links}}
+  <link rel="icon" type="image/png" href="{{root}}assets/favicon.png">
+  <link rel="preload" href="{{root}}assets/logo-512.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="{{root}}assets/styles.css?v=1.0.0">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">{{nav.skip}}</a>
+
+  <div class="page-atmosphere" aria-hidden="true">
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="grid-haze"></div>
+    <canvas id="snowCanvas"></canvas>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-shell">
+      <a class="brand" href="#home" aria-label="Server Stasis">
+        <img src="{{root}}assets/logo-512.webp" width="38" height="38" alt="" class="brand-mark">
+        <span class="brand-copy"><strong>Server Stasis</strong><span class="brand-sub">STABILITY EDITION</span></span>
+      </a>
+
+      <nav class="nav-links" id="primaryNav" aria-label="Primary">
+        <a href="#features">{{nav.features}}</a>
+        <a href="#how">{{nav.how}}</a>
+        <a href="#versions">{{nav.versions}}</a>
+        <a href="#quality">{{nav.quality}}</a>
+        <a href="#community">{{nav.community}}</a>
+      </nav>
+
+      <div class="nav-actions">
+        <details class="lang-menu" id="langMenu">
+          <summary aria-label="{{nav.language}}">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.5 4 5.5 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.5-4-9s1.4-6.5 4-9z"/></svg>
+            <span>{{current_language}}</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="lang-options">
+            {{language_options}}
+          </div>
+        </details>
+        <a class="ghost-btn nav-star" href="https://github.com/BaodgDDJ/Server_stasis" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path class="fill" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.53 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.13-1.45 3.07-1.15 3.07-1.15.61 1.54.23 2.68.11 2.96.72.78 1.16 1.78 1.16 3 0 4.3-2.63 5.25-5.13 5.52.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+          <span>{{nav.github}}</span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-controls="primaryNav" aria-expanded="false" aria-label="{{a11y.menuOpen}}">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero section" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow-pill">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span>{{hero.badge}}</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="title-ice">Server</span> <span class="title-frost">Stasis</span>
+          </h1>
+          <p class="hero-kicker">{{hero.kicker}}</p>
+          <p class="hero-lede">{{hero.lede}}</p>
+          <div class="hero-cta">
+            <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+              {{hero.primary}}
+            </a>
+            <a class="secondary-btn" href="#versions">
+              {{hero.secondary}}
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>
+            </a>
+          </div>
+          <p class="hero-note">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>
+            {{hero.note}}
+          </p>
+        </div>
+
+        <div class="hero-visual reveal" aria-label="{{a11y.stateVisual}}">
+          <div class="hero-stage">
+            <div class="halo halo-back" aria-hidden="true"></div>
+            <div class="orbit orbit-one" aria-hidden="true"><i></i></div>
+            <div class="orbit orbit-two" aria-hidden="true"><i></i></div>
+            <div class="hero-art">
+              <picture>
+                <source type="image/webp" srcset="{{root}}assets/logo-512.webp 512w, {{root}}assets/logo-1024.webp 1024w" sizes="(max-width: 900px) 68vw, 460px">
+                <img src="{{root}}assets/logo-1024.webp" width="1024" height="1024" alt="{{hero.logoAlt}}" fetchpriority="high">
+              </picture>
+            </div>
+            <span class="ice-chip chip-one"><i></i>{{hero.chipServerOnly}}</span>
+            <span class="ice-chip chip-two"><i></i>{{hero.chipInstantWake}}</span>
+            <span class="ice-chip chip-three"><i></i>{{hero.chipZeroSetup}}</span>
+          </div>
+
+          <aside class="world-monitor" aria-label="{{hero.monitorTitle}}">
+            <div class="monitor-top">
+              <span class="monitor-label"><span class="monitor-dot" aria-hidden="true"></span>{{hero.monitorTitle}}</span>
+              <span class="monitor-code">{{hero.monitorState}}</span>
+            </div>
+            <div class="monitor-grid">
+              <div class="monitor-cell">
+                <span class="monitor-caption">{{hero.monitorTick}}</span>
+                <strong class="monitor-tick-value"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v9"/><path d="M7.2 6.8a7.5 7.5 0 1 0 9.6 0"/></svg>{{hero.monitorTickValue}}</strong>
+              </div>
+              <div class="monitor-cell">
+                <span class="monitor-caption">{{hero.monitorPlayers}}</span>
+                <strong>0</strong>
+              </div>
+              <div class="monitor-tick-bars" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="container hero-stats reveal">
+        <div class="stat"><strong>23</strong><span>{{hero.statTests}}</span></div>
+        <div class="stat"><strong>2<span class="stat-times">×</span></strong><span>{{hero.statPlatforms}}</span></div>
+        <div class="stat"><strong>0</strong><span>{{hero.statClient}}</span></div>
+        <div class="stat"><strong>MIT</strong><span>{{hero.statLicense}}</span></div>
+      </div>
+    </section>
+
+    <section class="section features" id="features">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span></span>{{features.eyebrow}}</p>
+          <h2>{{features.heading}}</h2>
+          <p class="section-intro">{{features.intro}}</p>
+        </header>
+        <div class="feature-grid">
+          <article class="feature-card feature-card--hero reveal">
+            <div class="feature-glow" aria-hidden="true"></div>
+            <div class="feature-top">
+              <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5 4.2 17.5M8.5 4 12 7.5 15.5 4M8.5 20 12 16.5l3.5 3.5M4 10l2.2 2L4 14M20 10l-2.2 2 2.2 2"/></svg></span>
+              <span class="feature-index">01</span>
+            </div>
+            <h3>{{features.freeze.title}}</h3>
+            <p>{{features.freeze.body}}</p>
+            <div class="feature-demo-lines" aria-hidden="true"><span>players=0</span><span>→</span><span class="hl">tick.frozen = true</span></div>
+          </article>
+          <article class="feature-card feature-card--hero reveal">
+            <div class="feature-glow feature-glow--green" aria-hidden="true"></div>
+            <div class="feature-top">
+              <span class="feature-icon feature-icon--green"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M7.2 6.8a7.5 7.5 0 1 0 9.6 0"/></svg></span>
+              <span class="feature-index">02</span>
+            </div>
+            <h3>{{features.wake.title}}</h3>
+            <p>{{features.wake.body}}</p>
+            <div class="feature-demo-lines" aria-hidden="true"><span>player.join()</span><span>→</span><span class="hl hl-green">world.resume()</span></div>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-top">
+              <span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01M11 7h5M11 17h5"/></svg></span>
+              <span class="feature-index">03</span>
+            </div>
+            <h3>{{features.server.title}}</h3>
+            <p>{{features.server.body}}</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-top">
+              <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>
+              <span class="feature-index">04</span>
+            </div>
+            <h3>{{features.control.title}}</h3>
+            <p>{{features.control.body}}</p>
+          </article>
+          <article class="feature-card reveal">
+            <div class="feature-top">
+              <span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3M13 15h4"/></svg></span>
+              <span class="feature-index">05</span>
+            </div>
+            <h3>{{features.watch.title}}</h3>
+            <p>{{features.watch.body}}</p>
+          </article>
+          <article class="feature-card feature-card--wide reveal">
+            <div class="feature-wide-copy">
+              <div class="feature-top">
+                <span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M4 12h14"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="20" cy="12" r="2"/></svg></span>
+                <span class="feature-index">06</span>
+              </div>
+              <h3>{{features.tune.title}}</h3>
+              <p>{{features.tune.body}}</p>
+            </div>
+            <div class="config-peek" aria-hidden="true">
+              <div class="config-peek-head"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><code>serverstasis-common.toml</code></div>
+              <pre><span class="c-key">emptyDelaySeconds</span> = <span class="c-num">60</span>
+<span class="c-key">startupGraceSeconds</span> = <span class="c-num">120</span>
+<span class="c-key">respectManualFreeze</span> = <span class="c-bool">true</span>
+<span class="c-key">saveBeforeFreeze</span> = <span class="c-bool">true</span>
+<span class="c-key">debug</span> = <span class="c-bool">false</span></pre>
+            </div>
+          </article>
+        </div>
+        <p class="features-footnote reveal">{{features.footnote}}</p>
+      </div>
+    </section>
+
+    <section class="section how" id="how">
+      <div class="container">
+        <header class="section-head section-head--center reveal">
+          <p class="eyebrow"><span></span>{{how.eyebrow}}</p>
+          <h2>{{how.heading}}</h2>
+          <p class="section-intro">{{how.intro}}</p>
+        </header>
+        <div class="how-grid">
+          <ol class="steps reveal">
+            <li class="step">
+              <span class="step-num">01</span>
+              <div><h3>{{how.step1.title}}</h3><p>{{how.step1.body}}</p></div>
+            </li>
+            <li class="step">
+              <span class="step-num">02</span>
+              <div><h3>{{how.step2.title}}</h3><p>{{how.step2.body}}</p></div>
+            </li>
+            <li class="step">
+              <span class="step-num">03</span>
+              <div><h3>{{how.step3.title}}</h3><p>{{how.step3.body}}</p></div>
+            </li>
+            <li class="step">
+              <span class="step-num">04</span>
+              <div><h3>{{how.step4.title}}</h3><p>{{how.step4.body}}</p></div>
+            </li>
+          </ol>
+
+          <div class="demo-panel reveal" id="simulator" data-state="active"
+               data-running="{{demo.running}}" data-frozen="{{demo.frozen}}"
+               data-log-init="{{demo.logInit}}" data-log-counting="{{demo.logCounting}}" data-log-frozen="{{demo.logFrozen}}" data-log-joined="{{demo.logJoined}}"
+               data-live-active="{{demo.liveActive}}" data-live-counting="{{demo.liveCounting}}" data-live-frozen="{{demo.liveFrozen}}" data-live-joined="{{demo.liveJoined}}" data-live-reset="{{demo.liveReset}}">
+            <div class="demo-head">
+              <div>
+                <span class="demo-overline"><i></i>{{demo.subtitle}}</span>
+                <h3>{{demo.title}}</h3>
+              </div>
+              <div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+
+            <div class="demo-readout">
+              <div class="tick-orb" aria-hidden="true">
+                <div class="tick-orb-ring"></div>
+                <div class="tick-orb-core">
+                  <svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M7.2 6.8a7.5 7.5 0 1 0 9.6 0"/></svg>
+                </div>
+                <span class="tick-orb-spark s1"></span><span class="tick-orb-spark s2"></span><span class="tick-orb-spark s3"></span>
+              </div>
+              <div class="demo-metrics">
+                <div class="metric"><span>{{demo.tick}}</span><strong id="demoTick" class="metric-status">RUNNING</strong></div>
+                <div class="metric"><span>{{demo.players}}</span><strong id="demoPlayers">1</strong></div>
+                <div class="metric"><span>{{demo.state}}</span><code id="demoState">ACTIVE</code></div>
+                <div class="metric"><span>{{demo.frozenFor}}</span><strong id="demoFrozenTime">0s</strong></div>
+              </div>
+            </div>
+
+            <div class="countdown-track" aria-hidden="true"><div class="countdown-fill" id="countdownFill"></div></div>
+            <p class="demo-live" id="demoLive" role="status" aria-live="polite">{{demo.liveActive}}</p>
+
+            <div class="demo-actions">
+              <button class="demo-btn demo-btn--leave" id="demoLeave" type="button">
+                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg>
+                {{demo.buttonLeave}}
+              </button>
+              <button class="demo-btn demo-btn--join" id="demoJoin" type="button" disabled>
+                <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M14 17l5-5-5-5M19 12H7"/></svg>
+                {{demo.buttonJoin}}
+              </button>
+              <button class="demo-btn demo-btn--reset" id="demoReset" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+                {{demo.buttonReset}}
+              </button>
+            </div>
+
+            <div class="demo-console">
+              <div class="console-bar"><span>{{demo.logTitle}}</span><span class="console-tag">LOCAL · SIMULATION</span></div>
+              <div class="console-lines" id="demoLog" role="log" aria-label="{{a11y.log}}"></div>
+            </div>
+            <p class="demo-note">{{demo.note}}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="install-band">
+      <div class="container">
+        <div class="install-head reveal">
+          <p class="eyebrow"><span></span>{{install.eyebrow}}</p>
+          <h2>{{install.heading}}</h2>
+          <p>{{install.intro}}</p>
+        </div>
+        <div class="install-steps">
+          <article class="install-step reveal">
+            <span class="install-num">1</span>
+            <h3>{{install.step1.title}}</h3>
+            <p>{{install.step1.body}}</p>
+          </article>
+          <article class="install-step reveal">
+            <span class="install-num">2</span>
+            <h3>{{install.step2.title}}</h3>
+            <p>{{install.step2.body}}</p>
+          </article>
+          <article class="install-step reveal">
+            <span class="install-num">3</span>
+            <h3>{{install.step3.title}}</h3>
+            <p>{{install.step3.body}}</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section versions" id="versions">
+      <div class="container">
+        <header class="section-head section-head--center reveal">
+          <p class="eyebrow"><span></span>{{versions.eyebrow}}</p>
+          <h2>{{versions.heading}}</h2>
+          <p class="section-intro">{{versions.intro}}</p>
+        </header>
+
+        <div class="version-grid">
+          <article class="version-card version-card--latest reveal">
+            <div class="version-aurora" aria-hidden="true"></div>
+            <div class="version-topline">
+              <span class="version-badge version-badge--latest">{{versions.latest}}</span>
+              <span class="version-vcode">v1.2.0</span>
+            </div>
+            <h3>{{versions.name120}}</h3>
+            <p class="version-desc">{{versions.desc120}}</p>
+            <p class="version-tagline">{{versions.tagline120}}</p>
+            <ul class="version-tags">
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>{{versions.tag120Mc}}</li>
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>{{versions.tag120Neo}}</li>
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>{{versions.tag120Java}}</li>
+            </ul>
+            <div class="version-actions">
+              <a class="primary-btn primary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+                {{versions.download120}}
+              </a>
+              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">{{versions.notes120}}<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
+            <div class="version-foot">
+              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>{{versions.checksumLabel}}</a>
+              <span class="version-stats">23 tests · 2 OS · MIT</span>
+            </div>
+          </article>
+
+          <article class="version-card version-card--maintenance reveal">
+            <div class="version-topline">
+              <span class="version-badge version-badge--maintenance">{{versions.maintenance}}</span>
+              <span class="version-vcode">v1.1.0</span>
+            </div>
+            <h3>{{versions.name110}}</h3>
+            <p class="version-desc">{{versions.desc110}}</p>
+            <p class="version-tagline">{{versions.tagline110}}</p>
+            <ul class="version-tags">
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>{{versions.tag110Mc}}</li>
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>{{versions.tag110Neo}}</li>
+              <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>{{versions.tag110Maintained}}</li>
+            </ul>
+            <div class="version-actions">
+              <a class="secondary-btn secondary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.1.0/serverstasis-1.1.0.jar" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
+                {{versions.download110}}
+              </a>
+              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer">{{versions.notes110}}<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
+            <div class="version-foot">
+              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.1.0/serverstasis-1.1.0.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>{{versions.checksumLabel}}</a>
+              <a class="version-branch" href="https://github.com/BaodgDDJ/Server_stasis/tree/release/1.1.0" target="_blank" rel="noopener noreferrer">release/1.1.0<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+            </div>
+          </article>
+        </div>
+
+        <div class="upgrade-note reveal">
+          <div class="upgrade-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg></div>
+          <div><h3>{{versions.upgradeTitle}}</h3><p>{{versions.upgradeBody}}</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section quality" id="quality">
+      <div class="container quality-grid">
+        <div class="quality-copy">
+          <header class="section-head reveal">
+            <p class="eyebrow"><span></span>{{quality.eyebrow}}</p>
+            <h2>{{quality.heading}}</h2>
+            <p class="section-intro">{{quality.intro}}</p>
+          </header>
+
+          <div class="quality-list">
+            <article class="quality-item reveal">
+              <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              <div><h3>{{quality.q1.title}}</h3><p>{{quality.q1.body}}</p></div>
+            </article>
+            <article class="quality-item reveal">
+              <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              <div><h3>{{quality.q2.title}}</h3><p>{{quality.q2.body}}</p></div>
+            </article>
+            <article class="quality-item reveal">
+              <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              <div><h3>{{quality.q3.title}}</h3><p>{{quality.q3.body}}</p></div>
+            </article>
+            <article class="quality-item reveal">
+              <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+              <div><h3>{{quality.q4.title}}</h3><p>{{quality.q4.body}}</p></div>
+            </article>
+          </div>
+        </div>
+
+        <aside class="evidence-panel reveal">
+          <div class="evidence-glow" aria-hidden="true"></div>
+          <div class="evidence-window">
+            <div class="evidence-bar"><div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div><span>{{quality.terminalTitle}}</span></div>
+            <div class="evidence-lines">
+              <p><span class="ev-prompt">$</span> gradlew clean build</p>
+              <p><span class="ev-ok">✓</span> <span>{{quality.terminalLine1}}</span><b>PASS</b></p>
+              <p><span class="ev-ok">✓</span> <span>{{quality.terminalLine2}}</span><b>PASS</b></p>
+              <p><span class="ev-ok">✓</span> <span>{{quality.terminalLine3}}</span><b>PASS</b></p>
+              <p><span class="ev-ok">✓</span> <span>{{quality.terminalLine4}}</span><b>PASS</b></p>
+              <div class="evidence-contract">
+                <span>serverstasis-1.2.0.jar</span><span class="contract-line"></span><span>SHA-256</span><span class="contract-line"></span><span class="ev-ok">verified</span>
+              </div>
+            </div>
+          </div>
+          <div class="honesty-card">
+            <div class="honesty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="M12 8v5m0 3h.01"/></svg></div>
+            <div>
+              <h3>{{quality.honestyTitle}}</h3>
+              <p>{{quality.honestyBody}}</p>
+              <div class="honesty-links">
+                <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/TEST_PLAN.md" target="_blank" rel="noopener noreferrer">{{quality.linkPlan}}<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">{{quality.linkChangelog}}<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+                <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/.github/workflows/build.yml" target="_blank" rel="noopener noreferrer">{{quality.linkWorkflow}}<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section community" id="community">
+      <div class="container">
+        <div class="community-shell reveal">
+          <div class="community-stars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="community-copy">
+            <p class="eyebrow"><span></span>{{community.eyebrow}}</p>
+            <h2>{{community.heading}}</h2>
+            <p>{{community.intro}}</p>
+            <div class="community-cta">
+              <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="fill" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.53 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.13-1.45 3.07-1.15 3.07-1.15.61 1.54.23 2.68.11 2.96.72.78 1.16 1.78 1.16 3 0 4.3-2.63 5.25-5.13 5.52.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+                {{community.star}}
+              </a>
+              <a class="secondary-btn" href="https://github.com/BaodgDDJ/Server_stasis/pulls" target="_blank" rel="noopener noreferrer">{{community.cta}}</a>
+            </div>
+          </div>
+
+          <div class="community-cards">
+            <a class="community-card" href="https://github.com/BaodgDDJ/Server_stasis/pulls" target="_blank" rel="noopener noreferrer">
+              <span class="community-icon"><svg viewBox="0 0 24 24"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg></span>
+              <div><h3>{{community.code.title}}</h3><p>{{community.code.body}}</p><span class="community-link">{{community.code.link}}<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span></div>
+            </a>
+            <a class="community-card" href="https://github.com/BaodgDDJ/Server_stasis/tree/main/site/i18n" target="_blank" rel="noopener noreferrer">
+              <span class="community-icon"><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2c0 4.5-2 7-5 8M5 8c1 2 3.2 3.7 6 4.5M13 20l3.8-9 3.7 9M14.4 17h6"/></svg></span>
+              <div><h3>{{community.language.title}}</h3><p>{{community.language.body}}</p><span class="community-link">{{community.language.link}}<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span></div>
+            </a>
+            <a class="community-card" href="https://github.com/BaodgDDJ/Server_stasis/blob/main/.github/skills/serverstasis-build-verification/SKILL.md" target="_blank" rel="noopener noreferrer">
+              <span class="community-icon"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3M8 14h8"/></svg></span>
+              <div><h3>{{community.servers.title}}</h3><p>{{community.servers.body}}</p><span class="community-link">{{community.servers.link}}<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></span></div>
+            </a>
+          </div>
+        </div>
+        <p class="community-thanks reveal">{{community.thanks}}</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="#home" aria-label="Server Stasis">
+          <img src="{{root}}assets/logo-512.webp" width="42" height="42" alt="" class="brand-mark">
+          <span class="brand-copy"><strong>Server Stasis</strong><span class="brand-sub">STABILITY EDITION</span></span>
+        </a>
+        <p class="footer-tagline">{{footer.tagline}}</p>
+      </div>
+      <div class="footer-meta">
+        <a class="footer-release" href="https://github.com/BaodgDDJ/Server_stasis/releases/latest" target="_blank" rel="noopener noreferrer"><span></span>{{footer.latest}}</a>
+        <p>{{footer.license}}</p>
+        <p class="footer-quiet">{{footer.quiet}}</p>
+      </div>
+      <div class="footer-actions">
+        <a class="footer-icon-btn" href="https://github.com/BaodgDDJ/Server_stasis" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="fill" d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.77-.24.77-.54v-2.1c-3.12.68-3.78-1.32-3.78-1.32-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.53 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.13-1.45 3.07-1.15 3.07-1.15.61 1.54.23 2.68.11 2.96.72.78 1.16 1.78 1.16 3 0 4.3-2.63 5.25-5.13 5.52.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.78.54A11.2 11.2 0 0 0 12 .8Z"/></svg>
+        </a>
+        <a class="back-top" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">{{footer.backTop}}<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></a>
+      </div>
+    </div>
+    <div class="container footer-bottom"><span>© Server Stasis · BaodgDDJ &amp; contributors</span><span>Minecraft is a trademark of Mojang Studios. Not an official Minecraft product.</span></div>
+  </footer>
+
+  <script src="{{root}}assets/app.js?v=1.0.0" defer></script>
+</body>
+</html>
