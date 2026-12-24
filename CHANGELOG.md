@@ -1,0 +1,220 @@
+# Server Stasis 更新日志
+
+本文件记录 Server Stasis 的版本进展：当前发布为 1.2.0，下方保留 1.1.0「Stability Edition」的六轮审查历史。
+上游基线：Server Stasis 1.0.0（作者 Hrodebert81，MIT 许可）。
+
+---
+
+## 2026-12-24 · 1.2.0：可验证、可重现的发布基线（当前）
+
+**状态：本地清洁构建、23 个单元测试、主 Jar 校验全部通过；隔离 NeoForge 21.1.268 专用服务端的无玩家冒烟测试通过（自动冻结、冻结后事件仍调度、状态/时长、命令、外部冻结、接管热重载、优雅停服）。真实客户端登录与 200+ 模组共存仍按 `TEST_PLAN.md` 待回归。**
+
+### 背景与恢复范围
+
+接手时 `ServerStasis-1.2.0` 只有 8 个顶层文件：缺少 `src/`、Gradle Wrapper、资源与 CI，且 `gradle.properties` 已把版本推进为 `1.2.0`、`neo_version=21.1.268`。GitHub 远端 `BaodgDDJ/Server_stasis` 的 `main` 完整但停在早期 1.1.0，本地 1.1.0 则包含六轮稳定性修订。1.2.0 因此取三者之长：远端完整仓库卫生/资源、本地已验证的稳定性源码、本地已有的 1.2.0 版本配置。
+
+### 恢复与版本对齐
+
+- 从远端完整工程恢复 `src/main/resources/serverstasis/logo.png`、语言资源、`LICENSE.txt`、`.gitignore`、`.gitattributes`、完整 Wrapper 与 `.github/workflows/build.yml`。
+- 保留本地 1.1.0 的 `ServerStasis` / `StasisConfig` / `StasisController` 六轮修订作为 1.2.0 源码基线；没有回退到远端较旧的早期实现。
+- 版本统一为 `1.2.0`：Java 类注释与启动日志、模板展开结果中的 `version="1.2.0"`、清单 `Implementation-Version: 1.2.0`、文档与测试计划。`gradle.properties` 的 `mod_version` 是元数据版本的单一来源。
+- 元数据模板改用 `${mod_version}` 等占位符，保留 `displayTest="IGNORE_ALL_VERSION"`、`acceptedVersions="*"`、`environment="SERVER"`，声明 NeoForge `[21.1.0,)`、Minecraft `[1.21.1,1.22)`；移除旧模板的硬编码版本。
+- 清理语言文件里从 MDK 残留的“Example Mod Tab”“Log Dirt Block”等无效键，只保留三个模组配置界面的标题。
+- Gradle Wrapper 固定为 `8.14.3` 并加入官方 `distributionSha256Sum=bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531`；构建保持 JDK 21，`gradle.properties` 不提交机器相关 JDK/代理路径。
+
+### 代码变更（不改变既有功能契约）
+
+| 编号 | 内容 | 位置 |
+|---|---|---|
+| U | 新增 `StasisHost` 端口与 `StasisSettings` 不可变快照；控制器注入 `LongSupplier` 时钟和配置源，`MinecraftServer` 仅由 `MinecraftHost` 适配层接触。状态机可在普通 JVM 上确定性测试 | `StasisController` / `StasisHost.java` / `StasisSettings.java` |
+| V | 修复事件总线注销错误：旧 `stop()` 注销的是未被注册的控制器对象；现在 `onServerStopped` 注销实际注册的 `ServerStasis` 实例并保证清理控制器 | `ServerStasis.onServerStopped()` / `StasisController.stop()` |
+
+`StasisController` 的六轮行为修正（A–T）全部保留：外部冻结策略、倒计时重置、启动保护期、不可变配置快照、命令返回值、冻结时长累计、失败退避等逻辑未改写。日志器改为控制器自己的 SLF4J logger，消息前缀仍为 `[ServerStasis]`。
+
+### 测试与质量门禁
+
+- 新增 `src/test/java/com/hro/serverstasis/StasisControllerTest.java`：JUnit Jupiter 5.11.4，**23 个测试**，使用伪时钟、伪主机和可变配置源，不需要启动 Minecraft。覆盖：T7/T8 零延迟与零保护期、检查周期、空服倒计时、登录解除自有冻结、同一时间段只统计一次冻结时长、`respectManualFreeze` 两种策略在空服/有人下的行为、禁用/重新启用重置倒计时、重复启用不清计时、配置首次失败与旧快照保留及恢复、保存返回失败/抛异常仍继续冻结、冻结失败退避重试、快速进出活动宽限、外部解冻清理所有权、冻结中增大保护期、命令边界、正常停止与停止异常后的清理。
+- `build.gradle` 增加 `test`（`useJUnitPlatform()`、失败输出完整异常与用例状态）和 `verifyJar`；`check` 依赖 `verifyJar`，所以 `build` 必须通过测试和产物校验。
+- `verifyJar` 实检主 Jar 文件名、大小、ZIP 可读性、必需条目（Manifest、展开后的元数据、入口/配置/控制器/端口/设置类、logo、语言文件）及关键元数据值；残留 `${...}` 会失败；通过后写出 `sha256sum -c` 兼容的 `.sha256`。
+- 启用 `withSourcesJar()` 生成源码包；所有归档 `preserveFileTimestamps=false`、`reproducibleFileOrder=true`。
+- CI 改为 Ubuntu + Windows 矩阵，运行 `clean build --no-daemon --stacktrace`；成功上传 Jar、源码 Jar 与校验和，失败额外上传报告；`v*` 标签在两个平台均成功后校验 `v${GITHUB_REF_NAME} == v<mod_version>` 并自动创建带附件的 GitHub Release。工作流最小权限：顶层 `contents: read`，仅 release job 提权到 `contents: write`。
+
+### 构建验证记录
+
+- 日期/环境：2026-12-24，Windows 11，Microsoft JDK `21.0.13.1+2-LTS`，Gradle `8.14.3`，NeoForge `21.1.268`。
+- 命令：`gradlew.bat clean build --no-build-cache --rerun-tasks --console=plain`（本机因官方 Maven 不可达，临时加本机 Gradle init 脚本把 NeoForged 仓库重定向到官方 CDN 镜像并经本机代理访问 Maven Central；这些机器相关设置未提交仓库）。
+- 结果：`BUILD SUCCESSFUL`；23/23 单元测试 PASSED；`verifyJar` 通过；两次独立清洁构建主 Jar 的 SHA-256 完全一致。
+- 主产物：`serverstasis-1.2.0.jar`，1,582,670 字节；SHA-256 `4a87e402966788b183931b834217bfdd4a28ec284ed61d573cf51696b86b3329`。
+- 附加产物：`serverstasis-1.2.0-sources.jar`、`serverstasis-1.2.0.jar.sha256`。
+- 未完成验证：真实客户端登录后的自动恢复链路、真实存档故障/磁盘只读、真实玩家快速进出事件、损坏 TOML 启动、与 200+ 模组共存仍需按 `TEST_PLAN.md` 实机回归。
+
+### 隔离专用服务端实机冒烟（2026-12-24）
+
+- 环境：`gradlew.bat runServer` 启动真实 NeoForge `21.1.268` Dedicated Server（Minecraft `1.21.1`），JDK 21，开发世界仅用于本次测试；服务端仅绑定 `25575`，临时本机 RCON `25576`，测试配置 `startupGraceSeconds=8`、`emptyDelaySeconds=8`、`stateCheckIntervalSeconds=5`、`debug=true`。测试世界、RCON 配置与日志均在 `.gitignore` 的 `run/` 下，不进入提交。
+- 模组真实加载：日志出现 `[ServerStasis] Server Stasis 1.2.0 initialized.` 与 `Controller started.`；无 `NoSuchMethodError`/链接错误（编译使用 NeoForge `21.1.268`）。
+- **T1（P0）通过**：空服先经历 8 秒启动保护期，再倒计时 8 秒，于 `18:17:38.814` 输出 `World frozen. Total freezes=1.`（已实际保存三个维度）。冻结后控制器仍每 5 秒进入 `reconcile()`：`18:17:43.789`、`18:17:48.790`、`18:17:53.838`、`18:17:58.889` 持续输出 `state=AUTO_FROZEN, frozen=true, ownsFreeze=true`，证明 `ServerTickEvent.Post` 在 `tick freeze` 状态下仍被触发，无需降级到 `Pre`。
+- **T3 / T7 / T8 / T19 实机部分通过**：自动冻结与倒计时符合配置；RCON `stasis status` 从 `currentFrozenSeconds=2,totalFrozenSeconds=2,freezes=1` 到 2 秒后 `currentFrozenSeconds=4,totalFrozenSeconds=4`；`stasis resume` 后输出 `World resumed after 20 seconds.`，状态回 `ACTIVE`、`frozen=false`、`ownsFreeze=false`，当前清零而累计保留 20。
+- **T5 命令实机通过**：RCON 执行 `/stasis status`、`/stasis resume`、`/stasis disable`、`/stasis enable`，返回文本和状态变化符合预期；禁用 6 秒期间保持 `state=DISABLED, enabled=false, frozen=false`，不自动冻结；重新启用后完整等待新一轮倒计时，于 `18:18:39.194` 第二次冻结，18:18:46 状态 `currentFrozenSeconds=6,totalFrozenSeconds=27,freezes=2`，证明累计不重复、不丢失。
+- **T17 外部冻结显示实机通过**：`stasis resume` 后由 RCON 执行原版 `tick freeze`，状态为 `state=EXTERNAL_FROZEN, frozen=true, ownsFreeze=false, freezes=1`；等待 5 秒后 `currentFrozenSeconds` 仍为 0、`totalFrozenSeconds` 保持 20，管理员冻结不计入本模组时长。
+- **T4 实机通过**：自有冻结 30 秒后由管理员 `tick unfreeze`，次日志出现 `External unfreeze detected, clearing ownership.`，随后状态 `COUNTDOWN, frozen=false, ownsFreeze=false, currentFrozenSeconds=0,totalFrozenSeconds=30`，累计保留且重新计时。
+- **T4b / T6 有效热重载实机通过**：运行中把 `respectManualFreeze` 由 `true` 改为 `false` 并触发热重载（当时世界由管理员 `tick freeze` 外部冻结），控制器在后续检查中自动解除外部冻结，状态回 `ACTIVE, frozen=false, ownsFreeze=false`；之后进入 `COUNTDOWN` 并输出 `freezing in 60 seconds`，没有立即重新冻结。重载后的 `emptyDelaySeconds=60` 也生效。
+- **T11 实机通过**：RCON `stop` 触发优雅停服，日志输出 `Stopping. Freezes=2, failures=0.`（第二次独立运行输出 Freezes=1），世界保存完成并正常退出；两次运行均未出现 `[Server thread/ERROR|FATAL]`、tick 异常或崩溃报告。前两次因终端 Ctrl+C 的非正常中断不计入验收，最终证据取 RCON `stop` 的干净运行。
+- 仍待实机：真实客户端登录自动恢复（T2/T4c）、真实存档 I/O 故障（T9 真实部分）、真实玩家快速进出（T10 真实部分）、完整冻结矩阵客户端侧（T14 真实部分）、损坏 TOML 启动（T6b 后半）、200+ 模组共存（T13）。单元测试与上述冒烟不等同于这些项目已通过。
+
+### 升级说明
+
+- 命令名称、权限等级、配置文件名与配置键、状态语义与 1.1.0 相同。
+- 1.2.0 构建基线为 NeoForge `21.1.268`，声明兼容 NeoForge `21.1.0+`、Minecraft `1.21.1`；仅服务端，无需客户端安装。
+- 构建工具需 JDK 21；旧版硬编码的 JDK 路径已不再存在于仓库中。
+
+---
+
+## 2026-12-23 · 1.1.0 历史：阶段 6（第六轮审查修正合入）
+
+**状态：源码已落盘，待编译验证与实测**
+
+审查重点：冻结所有权、手动冻结行为矩阵、配置热重载、状态一致性。
+
+### 已合入的修正
+
+| 编号 | 优先级 | 内容 | 位置 |
+|---|---|---|---|
+| O | P1 | 新增 `handleExternalFreeze()`，空服与有人在线共用同一套外部冻结策略；新增 `EXTERNAL_FROZEN` 状态，外部冻结不再显示为 `AUTO_FROZEN` | `StasisController.reconcile()` / `playerJoined()` |
+| P | P1 | 新增 `resetCountdown()` 统一清理 `emptySince` 与 `countdownActive`，禁用/启用/登录/外部冻结解除均走同一入口 | `StasisController` |
+| Q | P1 | 启动保护期只阻止发起新的自动冻结，不再阻止已有冻结的恢复与状态同步 | `StasisController.reconcile()` |
+| R | P2 | 配置改为一次性读入不可变快照 `Settings`；读取失败保留本次运行的上次有效值，从未成功加载时按禁用处理（`SAFE`） | `StasisController.refreshConfig()` |
+| S | P2 | `enable()` 区分未运行/配置禁用/已启用/启用成功；`status()` 与 `reconcile()` 增加未运行保护；`stopping()`/`stop()` 用 `finally` 清理时间戳与引用 | `StasisController` |
+| T | P2 | `status()` 新增 `configUnavailable`、`currentFrozenSeconds`、`totalFrozenSeconds`，旧 `frozenSeconds` 改为含当前时段的累计值 | `StasisController.status()` |
+
+### 行为变更说明
+
+- `respectManualFreeze=false` 时，无论服务器是否有人，模组都会解除外部冻结并重新开始空服倒计时。
+- `respectManualFreeze=true` 时，外部冻结显示为 `EXTERNAL_FROZEN`，不计入本模组的冻结时长。
+- 模组被禁用时不干预外部冻结，只解除自己造成的冻结。
+- 配置读取异常时不再回退到「默认启用」，而是保留上次有效配置；从未加载成功则保持禁用。
+- 注意：该保护只覆盖控制器内的读取，无法拦截 NeoForge 在启动阶段解析损坏 TOML 的失败。
+
+### 未合入
+
+- 无。第五轮遗留的 4 项 P2 已在本轮一并处理。
+
+---
+
+## 2026-12-23 · 阶段 5：第五轮审查修正合入
+
+**状态：源码已落盘，待编译验证与实测**
+
+审查重点：第四轮修正是否引入新问题、极端时序下的状态机行为。
+
+### 已合入的修正
+
+| 编号 | 优先级 | 内容 | 位置 |
+|---|---|---|---|
+| M | P0 | `respectManualFreeze=false` 解除外部冻结后重置 `emptySince` 与 `countdownActive`，避免下一次评估立即重新冻结 | `StasisController.reconcile()` |
+| N | P1 | `playerJoined()` 把解除自身冻结的逻辑移到 `isEnabled()` 检查之前，配置里 `enabled=false` 时玩家仍能进入已冻结的世界 | `StasisController.playerJoined()` |
+
+### 未合入（P2，待定）
+
+- `status()` 在 `server == null` 时仍会输出 `enabled=true`，建议早返回
+- `enable()` 缺 `running` 检查，与 `disable()`/`resume()` 不一致
+- `stop()` 未重置 `startedAt` / `lastPlayerActivity` 等时间戳字段
+- `reconcile()` 缺 `server == null` 防御
+
+---
+
+## 2026-12-23 · 阶段 4：第四轮审查修正合入
+
+**状态：源码已落盘，待编译验证与实测**
+
+审查重点：配置热重载、异常路径覆盖。
+
+### 已合入的修正
+
+| 编号 | 优先级 | 内容 | 位置 |
+|---|---|---|---|
+| F | P0 | 新增 `cfgBool`/`cfgInt` 安全读取包装，`ModConfigSpec.get()` 在配置未加载时抛 `IllegalStateException` 不再导致 tick 崩溃 | `StasisController` 全部配置读取点 |
+| G | P0 | `recordFailure()` 整体包 try-catch，异常处理路径自身不再抛异常 | `StasisController.recordFailure()` |
+| H | P1 | `STARTUP_GRACE_SECONDS`、`RESPECT_MANUAL_FREEZE`、`STATE_CHECK_INTERVAL_SECONDS`、`DEBUG` 四个配置项接线生效 | `StasisController.tick()` / `reconcile()` |
+| I | P1 | `saveEverything()` 抛异常时捕获并继续冻结 | `StasisController.freezeWorld()` |
+| J | P1 | `disable()`/`resume()` 增加 `running`/`server` 空检查，避免未启动时 NPE | `StasisController.disable()` / `resume()` |
+| K | P2 | `playerJoined()` 重置 `emptySince`，避免倒计时被跳过 | `StasisController.playerJoined()` |
+| L | P2 | `finishFreeze()` 增加 `server == null` 保护 | `StasisController.finishFreeze()` |
+
+### 行为变更说明
+
+- `stateCheckIntervalSeconds` 默认 10 秒，`tick()` 不再硬编码 1 秒。
+- `startupGraceSeconds` 默认 120 秒，开服后该时段内不冻结。
+- `respectManualFreeze` 为 true 时保留管理员手动 `/tick freeze`；为 false 时模组接管并解除外部冻结。
+- `debug` 为 true 时每次状态评估输出一行 debug 日志。
+
+---
+
+## 2026-12-23 · 阶段 3：第三轮审查修正合入
+
+**状态：源码已落盘，待编译验证与实测**
+
+### 已合入的修正（并发 / 内存方向）
+
+| 编号 | 内容 | 位置 |
+|---|---|---|
+| A | 新增 `lastPlayerActivity` 玩家活动宽限窗口，规避同一 tick 内事件顺序导致的冻结/解冻抖动 | `StasisController.playerJoined()` / `reconcile()` |
+| B | 外部解冻检测前移到 `lastLeaveTime` 守卫之前，避免 `ownsFreeze` 标记残留 | `StasisController.reconcile()` |
+| C | `stopping()` 中提前释放 `server` 引用，让 `ServerLevel`/`PlayerList`/`ChunkMap` 对象图可回收 | `StasisController.stopping()` |
+| D | `recordFailure()` 只记录异常类名与消息，不再把异常对象交给日志框架 | `StasisController.recordFailure()` |
+| E | 构造器先 `unregister` 再 `register`，`stop()` 中 `unregister`，防止重复注册 | `ServerStasis` 构造器 / `StasisController.stop()` |
+
+### 同步合入的第二轮修正（编译 / 运行阻断项）
+
+1. `@Mod` 注解去掉不存在的 `dist` 属性，改为 `@Mod(ServerStasis.MODID)` + `ModContainer` 构造器注入
+2. `gradle.properties` 删除硬编码的 `org.gradle.java.home`（原为 Java 17 路径）
+3. `build.gradle` 删除重复的 Java 17 toolchain 块，只保留 Java 21
+4. `neoforge.mods.toml` 的 `logoFile` 改为 `serverstasis/logo.png`，与实际文件位置一致
+5. `playerJoined()` 增加 `isEnabled()` 检查
+6. `reconcile()` 调整顺序：先处理玩家在线，再处理重试等待
+7. `finishFreeze()` 增加 `frozenSince == 0` 保护
+8. `recordFailure()` 不再覆盖 `AUTO_FROZEN` 状态
+9. 冻结前保存失败降级为警告，不再阻断冻结
+
+### 新增文件
+
+- `src/main/java/com/hro/serverstasis/ServerStasis.java`
+- `src/main/java/com/hro/serverstasis/StasisController.java`
+- `src/main/java/com/hro/serverstasis/StasisConfig.java`
+- `src/main/templates/META-INF/neoforge.mods.toml`
+- `build.gradle` / `gradle.properties` / `settings.gradle`
+- `README.md` / `CHANGELOG.md` / `TEST_PLAN.md`
+
+---
+
+## 2026-12-23 · 阶段 2：第二轮代码审查
+
+**状态：已完成，问题已记录**
+
+审查重点：NeoForge API 兼容性、状态机缺陷、异常恢复、边界条件。
+
+发现 4 项阻断级问题（`@Mod` 注解 `dist` 属性不存在、`gradle.properties` 硬编码 Java 17 路径、`build.gradle` 重复 toolchain、`logoFile` 路径不匹配），
+3 项状态机缺陷，3 项异常恢复问题，4 项边界条件问题。全部已在阶段 3 合入修正。
+
+---
+
+## 2026-12-23 · 阶段 1：第一轮设计
+
+**状态：已完成**
+
+基于 Server Stasis 1.0.0 设计 1.1.0「Stability Edition」：
+无人时自动冻结世界（`tick freeze`），玩家进入时自动恢复，带空服倒计时、重试退避、运行时开关与 `/stasis` 命令。
+
+---
+
+## 待办
+
+- [x] 本地 JDK 21 执行 `./gradlew build` 验证编译（最终由 1.2.0 的清洁构建、23 项单测与 Jar 校验完成）
+- [ ] 测试服实测 `ServerTickEvent.Post` 在冻结状态下是否触发（P0）
+- [ ] 实测玩家进入自动恢复链路
+- [ ] 实测外部 `/tick unfreeze` 后的状态清理
+- [ ] 实测配置热重载：删除/损坏 toml 后服务器不崩
+- [ ] 实测 `startupGraceSeconds` / `respectManualFreeze` / `stateCheckIntervalSeconds` / `debug` 生效
+- [ ] 实测 `respectManualFreeze=false` 解除外部冻结后不会立即重新冻结
+- [ ] 实测 `enabled=false` 时玩家仍能进入已冻结的世界
+- [x] 第六轮审查及 P1/P2 修正合入
+- [ ] 实测 T14～T19（见 TEST_PLAN.md）

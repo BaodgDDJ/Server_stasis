@@ -3,35 +3,118 @@ name: Build
 on:
   workflow_dispatch:
   push:
+    branches:
+      - '**'
+    tags:
+      - 'v*'
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: serverstasis-jar
+          - os: windows-latest
+            artifact: serverstasis-jar-windows
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
         with:
+          distribution: temurin
           java-version: '21'
-          distribution: 'temurin'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Make Gradle wrapper executable
+        if: runner.os == 'Linux'
         run: chmod +x ./gradlew
 
-      - name: Build with Gradle
-        run: ./gradlew build
+      - name: Clean build, test and verify jar (Linux)
+        if: runner.os == 'Linux'
+        run: ./gradlew clean build --no-daemon --stacktrace --console=plain
 
-      - name: Upload JAR
-        if: always()
+      - name: Clean build, test and verify jar (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\gradlew.bat clean build --no-daemon --stacktrace --console=plain
+
+      - name: Upload verified jars and checksum
         uses: actions/upload-artifact@v4
         with:
+          name: ${{ matrix.artifact }}
+          path: |
+            build/libs/serverstasis-*.jar
+            build/libs/*.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload failure reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports-${{ matrix.os }}
+          path: |
+            build/reports/
+            build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release:
+    name: Publish tagged release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify tag matches mod_version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
+          if [[ "v${version}" != "${GITHUB_REF_NAME}" ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match mod_version=${version}"
+            exit 1
+          fi
+
+      - name: Download verified jars and checksum
+        uses: actions/download-artifact@v4
+        with:
           name: serverstasis-jar
-          path: build/libs/*.jar
-          if-no-files-found: warn
+          path: release-artifacts
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -l release-artifacts
+          gh release create "${GITHUB_REF_NAME}" release-artifacts/* \
+            --verify-tag \
+            --title "Server Stasis ${GITHUB_REF_NAME}" \
+            --generate-notes

@@ -4,6 +4,7 @@ license="${mod_license}"
 
 [[mods]]
 modId="${mod_id}"
+# Expanded by generateModMetadata from gradle.properties (single source of truth).
 version="${mod_version}"
 displayName="${mod_name}"
 logoFile="serverstasis/logo.png"
