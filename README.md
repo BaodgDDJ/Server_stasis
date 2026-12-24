@@ -6,6 +6,14 @@
 
 Server Stasis 基于 Hrodebert81 的 Server Stasis 1.0.0（MIT License）。1.2.0 在本地 1.1.0「Stability Edition」六轮稳定性修订的基础上，补齐完整资源与构建工程，并把状态机变成可自动测试、可重复构建、可校验产物的发布版本。
 
+## 🌐 多语言项目主页
+
+[**打开 Server Stasis 项目主页 →**](https://baodgddj.github.io/Server_stasis/)
+
+**简体中文 · English · 繁體中文 · 日本語 · 한국어 · Español** —— 支持自动语言识别与手动切换。主页包含产品特性、可交互的状态机游乐场、两条版本线下载、质量验证证据与参与共建入口。页面完全静态、零第三方请求，源码与翻译维护说明在 [`site/`](site/README.md)。
+
+[![Server Stasis 多语言项目主页预览](site/assets/preview-desktop.webp)](https://baodgddj.github.io/Server_stasis/)
+
 ## 📦 版本与下载
 
 项目同时维护两条清晰的版本线，两个版本都有独立标签、GitHub Release、主 Jar、源码 Jar 与 SHA-256 校验文件：
@@ -161,6 +169,8 @@ git push origin main --follow-tags   # 或推送修复分支并合并后打标�
 
 ```text
 .github/workflows/build.yml   # 双平台 CI + 标签发布
+.github/workflows/pages.yml   # 多语言站点校验与 GitHub Pages 部署
+site/                         # 六语言静态主页、字典、生成器与站点说明
 gradle/wrapper/               # 固定版本且带校验的 Wrapper
 src/main/java/...             # 模组入口、配置、控制器、主机端口/设置快照
 src/main/resources/           # logo 与语言资源
