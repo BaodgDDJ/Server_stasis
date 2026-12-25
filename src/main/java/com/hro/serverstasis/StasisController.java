@@ -10,7 +10,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * Server Stasis 1.2.0
+ * Server Stasis 1.2.1
  *
  * Round 3 review fixes applied:
  *  A. player activity grace window (lastPlayerActivity)
@@ -52,6 +52,13 @@ import java.util.function.Supplier;
  *     clock/config source, so it can be tested without booting Minecraft
  *  V. stop() only clears the controller; the mod object now unregisters
  *     itself from the event bus (previously the wrong object was unregistered)
+ *
+ * Version 1.2.1:
+ *  W. after a successful auto-freeze, optionally run a configurable console
+ *     backup command. A cooldown limits how often successful backups run;
+ *     backup failures are logged and never undo the freeze or block retries.
+ *  X. activity/leave guards now report ACTIVE until a countdown actually
+ *     starts, instead of exposing a misleading COUNTDOWN state.
  */
 public final class StasisController {
 
@@ -95,7 +102,10 @@ public final class StasisController {
             StasisConfig.SAVE_BEFORE_FREEZE.get(),
             StasisConfig.RESPECT_MANUAL_FREEZE.get(),
             StasisConfig.STATE_CHECK_INTERVAL_SECONDS.get(),
-            StasisConfig.DEBUG.get()
+            StasisConfig.DEBUG.get(),
+            StasisConfig.BACKUP_ON_FREEZE.get(),
+            StasisConfig.BACKUP_COMMAND.get(),
+            StasisConfig.BACKUP_COOLDOWN_SECONDS.get()
         );
     }
 
@@ -131,9 +141,11 @@ public final class StasisController {
     private long lastFailure;
     private long lastLeaveTime;
     private long lastPlayerActivity;
+    private long lastBackup;
 
     private long freezeCount;
     private long failureCount;
+    private long backupCount;
     private long totalFrozenNanos;
 
     /** Adapter around the real Minecraft server; no game types leak into tests. */
@@ -164,6 +176,13 @@ public final class StasisController {
         public boolean saveEverything() {
             return server.saveEverything(false, true, false);
         }
+
+        @Override
+        public void runConsoleCommand(String command) {
+            server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack(), command
+            );
+        }
     }
 
     // ------------------------------------------------------------------
@@ -193,8 +212,10 @@ public final class StasisController {
         this.lastFailure = 0L;
         this.lastLeaveTime = 0L;
         this.lastPlayerActivity = 0L;
+        this.lastBackup = 0L;
         this.freezeCount = 0L;
         this.failureCount = 0L;
+        this.backupCount = 0L;
         this.totalFrozenNanos = 0L;
 
         LOGGER.info("[ServerStasis] Controller started.");
@@ -207,7 +228,8 @@ public final class StasisController {
 
         try {
             if (ownsFreeze) finishFreeze(clock.getAsLong());
-            LOGGER.info("[ServerStasis] Stopping. Freezes={}, failures={}.", freezeCount, failureCount);
+            LOGGER.info("[ServerStasis] Stopping. Freezes={}, failures={}, backups={}.",
+                freezeCount, failureCount, backupCount);
         } finally {
             clearSession();
         }
@@ -223,7 +245,7 @@ public final class StasisController {
 
     private void clearSession() {
         lastCheck = startedAt = emptySince = frozenSince = 0L;
-        lastFailure = lastLeaveTime = lastPlayerActivity = 0L;
+        lastFailure = lastLeaveTime = lastPlayerActivity = lastBackup = 0L;
         runtimeDisabled = configUnavailable = false;
         config = StasisSettings.SAFE;
 
@@ -375,12 +397,17 @@ public final class StasisController {
 
         // Fix A: grace window after recent player activity.
         if (elapsed(now, lastPlayerActivity) < SECOND) {
+            resetCountdown();
+            state = State.ACTIVE;
             return;
         }
 
-        // Guard against a player who just left but is still in the list.
+        // Guard against a player who just left but is still in the list. No
+        // countdown has started yet, so do not report COUNTDOWN during this
+        // one-second safety window.
         if (elapsed(now, lastLeaveTime) < SECOND) {
-            state = State.COUNTDOWN;
+            resetCountdown();
+            state = State.ACTIVE;
             return;
         }
 
@@ -453,6 +480,46 @@ public final class StasisController {
             "[ServerStasis] World frozen. Total freezes={}.",
             freezeCount
         );
+
+        runIdleBackup(now);
+    }
+
+    /**
+     * Runs the configured console command after a successful auto-freeze.
+     * The command is optional and disabled by default. The cooldown is based
+     * on the last successful backup, so a failed command is eligible again at
+     * the next freeze. Backup failures are logged without incrementing the
+     * controller failure count, changing state, or undoing ownership.
+     */
+    private void runIdleBackup(long now) {
+        if (!config.backup()) {
+            return;
+        }
+
+        String command = config.backupCommand();
+        if (command == null || command.isBlank()) {
+            return;
+        }
+
+        long cooldown = config.backupCooldown() * SECOND;
+        if (elapsed(now, lastBackup) < cooldown) {
+            return;
+        }
+
+        try {
+            host.runConsoleCommand(command);
+            lastBackup = now;
+            backupCount++;
+            LOGGER.info(
+                "[ServerStasis] Idle backup command '{}' executed. Total backups={}.",
+                command, backupCount
+            );
+        } catch (RuntimeException exception) {
+            LOGGER.warn(
+                "[ServerStasis] Idle backup command '{}' failed ({}: {}); the world remains frozen.",
+                command, exception.getClass().getSimpleName(), exception.getMessage()
+            );
+        }
     }
 
     private void finishFreeze(long now) {
@@ -534,6 +601,7 @@ public final class StasisController {
             + ", players=" + host.playerCount()
             + ", freezes=" + freezeCount
             + ", failures=" + failureCount
+            + ", backups=" + backupCount
             + ", currentFrozenSeconds=" + current / SECOND
             + ", totalFrozenSeconds=" + total
             + ", frozenSeconds=" + total;

@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -33,6 +35,12 @@ class StasisControllerTest {
     /** Enabled, 10s empty delay, no startup grace, checks every tick. */
     private static StasisSettings active(int delaySeconds, int graceSeconds) {
         return new StasisSettings(true, delaySeconds, graceSeconds, 30, true, true, 0, false);
+    }
+
+    /** Enabled test settings with a zero delay and explicit idle-backup policy. */
+    private static StasisSettings idleBackup(boolean enabled, String command, int cooldownSeconds) {
+        return new StasisSettings(true, 0, 0, 30, false, true, 0, false,
+            enabled, command, cooldownSeconds);
     }
 
     private void launch(StasisSettings initial) {
@@ -430,12 +438,12 @@ class StasisControllerTest {
         controller.playerLeft(); // leave t5
 
         tick();
-        assertState("COUNTDOWN");
+        assertState("ACTIVE");
         assertFalse(host.frozen);
 
         clock.advanceMillis(500);
         tick();
-        assertState("COUNTDOWN");
+        assertState("ACTIVE");
         assertFalse(host.frozen);
 
         clock.advanceMillis(600);
@@ -542,6 +550,134 @@ class StasisControllerTest {
         assertStatus("ownsFreeze=false", "frozen=true");
     }
 
+    @Test
+    void idleBackupIsOptInAndDoesNotRunForOrdinaryFreeze() {
+        launch(active(0, 0));
+
+        tick();
+
+        assertState("AUTO_FROZEN");
+        assertTrue(host.frozen);
+        assertStatus("freezes=1", "backups=0");
+        assertTrue(host.commands.isEmpty(), "backupOnFreeze defaults to false");
+    }
+
+    @Test
+    void idleBackupRunsAfterTheWorldIsFrozenAndIsReportedInStatus() {
+        launch(idleBackup(true, "backup create", 1800));
+
+        tick();
+
+        assertState("AUTO_FROZEN");
+        assertTrue(host.frozen);
+        assertEquals(List.of("backup create"), host.commands);
+        assertTrue(host.frozenWhenCommandRan, "the backup command must see the frozen world");
+        assertStatus("freezes=1", "failures=0", "backups=1", "ownsFreeze=true",
+            "currentFrozenSeconds=0", "totalFrozenSeconds=0", "frozenSeconds=0");
+    }
+
+    @Test
+    void idleBackupCooldownSkipsEarlyFreezeAndAllowsTheExactBoundary() {
+        launch(idleBackup(true, "save-all", 60));
+
+        tick(); // first freeze + backup at t0
+        assertEquals(1, host.commands.size());
+        assertStatus("freezes=1", "backups=1");
+
+        host.players = 1;
+        controller.playerJoined();
+        host.players = 0;
+        controller.playerLeft();
+        clock.advanceSeconds(1);
+        tick(); // second freeze at t1, still inside the 60s cooldown
+        assertTrue(host.frozen);
+        assertStatus("freezes=2", "backups=1", "failures=0");
+        assertEquals(1, host.commands.size(), "a frozen state alone must not trigger another backup");
+
+        host.players = 1;
+        controller.playerJoined();
+        host.players = 0;
+        controller.playerLeft();
+        clock.advanceSeconds(59); // t60: exactly 60s after the last successful backup
+        tick();
+        assertTrue(host.frozen);
+        assertStatus("freezes=3", "backups=2", "failures=0");
+        assertEquals(List.of("save-all", "save-all"), host.commands);
+    }
+
+    @Test
+    void zeroBackupCooldownAllowsBackupAfterEverySuccessfulFreeze() {
+        launch(idleBackup(true, "save-all", 0));
+
+        tick();
+        host.players = 1;
+        controller.playerJoined();
+        host.players = 0;
+        controller.playerLeft();
+        clock.advanceSeconds(1);
+        tick();
+
+        assertStatus("freezes=2", "backups=2", "failures=0");
+        assertEquals(2, host.commands.size());
+    }
+
+    @Test
+    void blankOrNullBackupCommandIsSafelySkipped() {
+        for (String command : new String[] { null, "", "   \t" }) {
+            clock = new FakeClock();
+            host = new FakeHost();
+            launch(idleBackup(true, command, 0));
+
+            tick();
+
+            assertState("AUTO_FROZEN");
+            assertTrue(host.frozen);
+            assertStatus("freezes=1", "backups=0", "failures=0");
+            assertTrue(host.commands.isEmpty(), () -> "blank command should be skipped: " + command);
+        }
+    }
+
+    @Test
+    void backupFailureKeepsFreezeIntactIsNotCountedAndRetriesAtNextFreeze() {
+        launch(idleBackup(true, "backup create", 3600));
+        host.commandFailure = new IllegalStateException("backup tool unavailable");
+
+        tick();
+
+        assertState("AUTO_FROZEN");
+        assertTrue(host.frozen, "a backup failure must never release the freeze");
+        assertStatus("freezes=1", "failures=0", "backups=0", "ownsFreeze=true");
+        assertEquals(List.of("backup create"), host.commands);
+
+        tick(); // still frozen: no retry loop while the world stays frozen
+        assertEquals(1, host.commands.size());
+
+        host.commandFailure = null;
+        host.players = 1;
+        controller.playerJoined();
+        host.players = 0;
+        controller.playerLeft();
+        clock.advanceSeconds(1); // far inside the configured cooldown, but the prior attempt failed
+        tick();
+
+        assertState("AUTO_FROZEN");
+        assertStatus("freezes=2", "failures=0", "backups=1");
+        assertEquals(List.of("backup create", "backup create"), host.commands);
+    }
+
+    @Test
+    void backupRunsAfterPreFreezeSaveAndFreezeTransition() {
+        launch(new StasisSettings(true, 0, 0, 30, true, true, 0, false, true, "save-all", 1800));
+
+        tick();
+
+        assertState("AUTO_FROZEN");
+        assertEquals(1, host.saveCalls);
+        assertEquals(List.of("save-all"), host.commands);
+        assertTrue(host.frozenWhenCommandRan);
+        assertStatus("freezes=1", "backups=1");
+    }
+
     private static final class FakeClock implements LongSupplier {
         private static final long NANOS_PER_SECOND = 1_000_000_000L;
         private long now = 10_000 * NANOS_PER_SECOND;
@@ -568,6 +704,9 @@ class StasisControllerTest {
         private RuntimeException saveFailure;
         private RuntimeException freezeFailure;
         private RuntimeException unfreezeFailure;
+        private RuntimeException commandFailure;
+        private final List<String> commands = new ArrayList<>();
+        private boolean frozenWhenCommandRan;
 
         @Override
         public int playerCount() {
@@ -597,6 +736,15 @@ class StasisControllerTest {
                 throw saveFailure;
             }
             return saveResult;
+        }
+
+        @Override
+        public void runConsoleCommand(String command) {
+            commands.add(command);
+            frozenWhenCommandRan = frozen;
+            if (commandFailure != null) {
+                throw commandFailure;
+            }
         }
     }
 

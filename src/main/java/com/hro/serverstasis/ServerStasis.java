@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
 /**
- * Server Stasis 1.2.0
+ * Server Stasis 1.2.1
  *
  * Based on Server Stasis 1.0.0 by Hrodebert81.
  * Distributed under the MIT License.
@@ -58,7 +58,7 @@ public final class ServerStasis {
         NeoForge.EVENT_BUS.unregister(this);
         NeoForge.EVENT_BUS.register(this);
 
-        LOGGER.info("[ServerStasis] Server Stasis 1.2.0 initialized.");
+        LOGGER.info("[ServerStasis] Server Stasis {} initialized.", BuildInfo.VERSION);
     }
 
     @SubscribeEvent
