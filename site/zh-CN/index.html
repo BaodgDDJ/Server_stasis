@@ -107,9 +107,9 @@
           <p class="hero-kicker">让世界安睡。</p>
           <p class="hero-lede">一款面向 Minecraft 1.21.1 的轻量服务端模组。最后一名玩家离线后，Server Stasis 会悄悄冻结世界刻；有人回来的那一刻，一切瞬间苏醒。</p>
           <div class="hero-cta">
-            <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar" target="_blank" rel="noopener noreferrer">
+            <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.1/serverstasis-1.2.1.jar" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
-              下载 v1.2.0
+              下载 v1.2.1
             </a>
             <a class="secondary-btn" href="#versions">
               了解两条版本线
@@ -161,7 +161,7 @@
       </div>
 
       <div class="container hero-stats reveal">
-        <div class="stat"><strong>23</strong><span>确定性单元测试</span></div>
+        <div class="stat"><strong>31</strong><span>确定性单元测试</span></div>
         <div class="stat"><strong>2<span class="stat-times">×</span></strong><span>双平台构建矩阵</span></div>
         <div class="stat"><strong>0</strong><span>客户端安装需求</span></div>
         <div class="stat"><strong>MIT</strong><span>开源 MIT 许可</span></div>
@@ -239,7 +239,7 @@
             </div>
           </article>
         </div>
-        <p class="features-footnote reveal">两条受维护的版本线保持一致的命令与配置项。</p>
+        <p class="features-footnote reveal">两条受维护的版本线保持核心命令与配置项一致；V1.2.1 还新增了可选的空闲备份钩子。</p>
       </div>
     </section>
 
@@ -262,7 +262,7 @@
             </li>
             <li class="step">
               <span class="step-num">03</span>
-              <div><h3>冻结，或安全重试</h3><p>倒计时结束后，可按配置先保存世界，再冻结刻循环。若冻结失败，会退避等待并安全重试。</p></div>
+              <div><h3>冻结，或安全重试</h3><p>倒计时结束后，可按配置先保存世界，再冻结刻循环。V1.2.1 随后可以执行你配置的备份命令，并受冷却时间约束。若冻结失败，会退避等待并安全重试。</p></div>
             </li>
             <li class="step">
               <span class="step-num">04</span>
@@ -342,7 +342,7 @@
           <article class="install-step reveal">
             <span class="install-num">2</span>
             <h3>放进 mods/</h3>
-            <p>把 <code>serverstasis-1.2.0.jar</code>（或 1.1.0 维护版）放进 NeoForge 服务端的 <code>mods/</code> 文件夹。</p>
+            <p>把 <code>serverstasis-1.2.1.jar</code>（或 1.1.0 维护版）放进 NeoForge 服务端的 <code>mods/</code> 文件夹。</p>
           </article>
           <article class="install-step reveal">
             <span class="install-num">3</span>
@@ -366,10 +366,10 @@
             <div class="version-aurora" aria-hidden="true"></div>
             <div class="version-topline">
               <span class="version-badge version-badge--latest">最新版 · 推荐</span>
-              <span class="version-vcode">v1.2.0</span>
+              <span class="version-vcode">v1.2.1</span>
             </div>
-            <h3>Server Stasis 1.2.0</h3>
-            <p class="version-desc">最新正式版。基于 NeoForge 21.1.268 构建，声明兼容更广的 Minecraft 1.21.1–1.21.x 范围。</p>
+            <h3>Server Stasis 1.2.1</h3>
+            <p class="version-desc">最新正式版。新增可选的空闲备份钩子：成功自动冻结后，可执行一条配置好的控制台命令，并带有可配置的冷却时间与可观测的备份命令执行计数。基于 NeoForge 21.1.268 构建，声明兼容更广的 Minecraft 1.21.1–1.21.x 范围。</p>
             <p class="version-tagline">适合新部署，以及使用较新 NeoForge 21.1.x 基线的服务器。</p>
             <ul class="version-tags">
               <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Minecraft [1.21.1, 1.22)</li>
@@ -377,15 +377,15 @@
               <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>JDK 21 · Gradle 8.14.3</li>
             </ul>
             <div class="version-actions">
-              <a class="primary-btn primary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar" target="_blank" rel="noopener noreferrer">
+              <a class="primary-btn primary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.1/serverstasis-1.2.1.jar" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
-                下载 v1.2.0
+                下载 v1.2.1
               </a>
-              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">发布说明<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.1" target="_blank" rel="noopener noreferrer">发布说明<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
             </div>
             <div class="version-foot">
-              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>SHA-256 校验和</a>
-              <span class="version-stats">23 tests · 2 OS · MIT</span>
+              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.1/serverstasis-1.2.1.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>SHA-256 校验和</a>
+              <span class="version-stats">31 tests · 2 OS · MIT</span>
             </div>
           </article>
 
@@ -418,7 +418,7 @@
 
         <div class="upgrade-note reveal">
           <div class="upgrade-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg></div>
-          <div><h3>还在纠结选哪个？</h3><p>新部署请直接选择 V1.2.0。V1.1.0 会继续获得完整维护，适合希望在原基线上保守升级的服主。两者都附带 23 项测试、校验过的 Jar 与校验和。</p></div>
+          <div><h3>还在纠结选哪个？</h3><p>新部署请直接选择 V1.2.1。V1.1.0 会继续获得完整维护，适合希望在原基线上保守升级的服主。两条版本线都提供校验过的 Jar 与校验和；V1.2 主线目前包含 31 项确定性单元测试。</p></div>
         </div>
       </div>
     </section>
@@ -435,7 +435,7 @@
           <div class="quality-list">
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-              <div><h3>23 个确定性单元测试</h3><p>控制器通过小型主机端口解耦，时钟与配置均可注入。所有状态迁移都在普通 JVM 上测试，无需启动 Minecraft。</p></div>
+              <div><h3>31 个确定性单元测试</h3><p>控制器通过小型主机端口解耦，时钟与配置均可注入。所有状态迁移都在普通 JVM 上测试，无需启动 Minecraft。</p></div>
             </article>
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
@@ -443,11 +443,11 @@
             </article>
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-              <div><h3>每个 Jar 都经过体检</h3><p>verifyJar 门禁会检查版本元数据、类文件、服务端环境声明、logo 与语言资源，最后生成 SHA-256 校验和。</p></div>
+              <div><h3>每个 Jar 都经过体检</h3><p>verifyJar 门禁会检查版本元数据、生成的 BuildInfo、类文件、服务端环境声明、logo 与语言资源，最后生成 SHA-256 校验和。</p></div>
             </article>
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-              <div><h3>真实专用服务端冒烟</h3><p>两条版本线都在真实无界面 NeoForge 服务端上跑过：自动冻结、冻结后的周期调度、命令、冻结时长统计与优雅停服。</p></div>
+              <div><h3>真实专用服务端冒烟</h3><p>两条版本线都在真实无界面 NeoForge 服务端上跑过：自动冻结、冻结后的周期调度、命令、冻结时长统计与优雅停服。V1.2.1 的冒烟测试还验证了空闲备份命令的派发与冷却。</p></div>
             </article>
           </div>
         </div>
@@ -458,12 +458,12 @@
             <div class="evidence-bar"><div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div><span>验证快照</span></div>
             <div class="evidence-lines">
               <p><span class="ev-prompt">$</span> gradlew clean build</p>
-              <p><span class="ev-ok">✓</span> <span>23 / 23 单元测试通过</span><b>PASS</b></p>
+              <p><span class="ev-ok">✓</span> <span>31 / 31 单元测试通过</span><b>PASS</b></p>
               <p><span class="ev-ok">✓</span> <span>verifyJar 通过 · 产物已生成校验和</span><b>PASS</b></p>
               <p><span class="ev-ok">✓</span> <span>Ubuntu + Windows CI · 全部成功</span><b>PASS</b></p>
               <p><span class="ev-ok">✓</span> <span>专用服务端 · 冻结 → 恢复 → 优雅停服</span><b>PASS</b></p>
               <div class="evidence-contract">
-                <span>serverstasis-1.2.0.jar</span><span class="contract-line"></span><span>SHA-256</span><span class="contract-line"></span><span class="ev-ok">verified</span>
+                <span>serverstasis-1.2.1.jar</span><span class="contract-line"></span><span>SHA-256</span><span class="contract-line"></span><span class="ev-ok">verified</span>
               </div>
             </div>
           </div>
@@ -471,7 +471,7 @@
             <div class="honesty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="M12 8v5m0 3h.01"/></svg></div>
             <div>
               <h3>对边界同样坦诚。</h3>
-              <p>真实客户端登录、磁盘 I/O 故障注入、损坏 TOML 启动，以及大型整合包共存，在真正验证前都保留在人工测试计划中。仓库记录了什么已通过，也记录了什么尚未实测。</p>
+              <p>第三方备份的完成状态、真实客户端登录、磁盘 I/O 故障注入、损坏 TOML 启动，以及大型整合包共存，在真正验证前都保留在人工测试计划中。仓库记录了什么已通过，也记录了什么尚未实测。</p>
               <div class="honesty-links">
                 <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/TEST_PLAN.md" target="_blank" rel="noopener noreferrer">阅读测试计划<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
                 <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">阅读更新日志<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
@@ -530,7 +530,7 @@
         <p class="footer-tagline">空无一人时安静休眠，你回来时随时待命。</p>
       </div>
       <div class="footer-meta">
-        <a class="footer-release" href="https://github.com/BaodgDDJ/Server_stasis/releases/latest" target="_blank" rel="noopener noreferrer"><span></span>最新发布：v1.2.0</a>
+        <a class="footer-release" href="https://github.com/BaodgDDJ/Server_stasis/releases/latest" target="_blank" rel="noopener noreferrer"><span></span>最新发布：v1.2.1</a>
         <p>MIT 许可 · 原模组作者 Hrodebert81 · 由 BaodgDDJ 与贡献者共同维护。</p>
         <p class="footer-quiet">没有跟踪器，没有外部字体，只有一页关于安静模组的小小介绍。</p>
       </div>
