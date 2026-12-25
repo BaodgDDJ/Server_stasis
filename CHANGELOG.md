@@ -1,13 +1,13 @@
 # Server Stasis 更新日志
 
-本文件记录 Server Stasis 的版本进展：GitHub 当前发布为 1.2.0；1.2.1 已完成本机构建与验证、等待发布决定，下方保留 1.1.0「Stability Edition」的六轮审查历史。
+本文件记录 Server Stasis 的版本进展：GitHub 当前 Latest 为 1.2.1（2026-12-25 正式发布）；下方保留 1.2.0、1.1.0「Stability Edition」及更早的审查与发布历史。
 上游基线：Server Stasis 1.0.0（作者 Hrodebert81，MIT 许可）。
 
 ---
 
-## 2026-12-25 · 1.2.1：可选空闲备份与版本单一来源（本地验证候选，尚未发布）
+## 2026-12-25 · 1.2.1：可选空闲备份与版本单一来源（GitHub Latest）
 
-**状态：源码、完整资源与产物均在本地验证。基于最新 `release/v1.2.1` 从 `main`（ccaa01a）清洁构建通过；31 / 31 单元测试通过；`verifyJar` 与独立 ZIP/哈希检查通过；两次无缓存重建主 Jar 哈希一致；真实 NeoForge 21.1.268 Dedicated Server 上验证首次冻结后执行配置的备份命令、冷却内第二次冻结跳过，优雅停服。未推送、未打标签、未创建 GitHub Release，因此 README、线上主页与 GitHub Latest 仍以 V1.2.0 为已发布版本。以下为完整本地证据。**
+**状态：已于 2026-12-25 正式发布为 GitHub Latest。** 开源改动经 PR #4（Ubuntu + Windows CI 全绿）合并为 `main` `1faad32`；annotated tag `v1.2.1` → `1faad32` 触发 Release 工作流全部成功（Build ubuntu/windows、Publish tagged release）。本地证据：`clean build` 两次无缓存重建一致、31 / 31 测试、`verifyJar`、真实 NeoForge 21.1.268 Dedicated Server 的空闲备份派发/冷却/优雅停服均通过；随后又独立下载官方 Release 附件核对哈希、元数据与内容。主 README、测试计划、六语言主页与线上 Pages 已同步，第三方异步备份、真实客户端与磁盘故障仍明确留待实测。
 
 ### 接管背景：截图中的失败是什么
 
@@ -27,11 +27,14 @@
 ### 验证记录（2026-12-25）
 
 - 集成后首轮 `clean check --offline --no-daemon`：`StasisControllerTest` **30 / 30**、`BuildInfoTest` **1 / 1**，`verifyJar` 通过，无编译警告/错误。随后连续两次 `clean build --no-cache --rerun-tasks --offline --no-daemon` 均 `BUILD SUCCESSFUL`，再次运行全部 31 项测试并产出主 Jar、源码 Jar 与校验和；两次主 Jar 大小/哈希完全一致。
-- 完整主 Jar：**1,584,735 字节**，SHA-256 `4143a5e3ba425067112dfb723302d3be3ce83e0959b008195b5aed0ccac7c781`；包含 `BuildInfo.class`、模组元数据 `version="1.2.1"`、`environment="SERVER"`、logo 与 `en_us.json`，独立 `zipfile.testzip()` 返回无损坏。
+- 本机 Windows 主 Jar：**1,584,735 字节**，SHA-256 `4143a5e3ba425067112dfb723302d3be3ce83e0959b008195b5aed0ccac7c781`；包含 `BuildInfo.class`、模组元数据 `version="1.2.1"`、`environment="SERVER"`、logo 与 `en_us.json`，独立 `zipfile.testzip()` 返回无损坏。
 - 真实专用服务端（`gradlew runServer`，NeoForge 21.1.268 / Minecraft 1.21.1，JDK 21，无客户端）：16:44:02 模组日志 `Server Stasis 1.2.1 initialized.`；16:44:10 Dedicated Server Done 且 RCON 就绪；16:44:20 保存后 `World frozen. Total freezes=1.`，紧接着真实服务端输出 `[Server] [IdleBackup] marker-fired-after-freeze` 并记录 `Total backups=1`；16:44:44 `/stasis status` 返回 `AUTO_FROZEN, frozen=true, ownsFreeze=true, freezes=1, failures=0, backups=1, currentFrozenSeconds=23, totalFrozenSeconds=23, frozenSeconds=23`。
 - 同一运行：RCON `tick unfreeze` 后控制器记录 `External unfreeze detected, clearing ownership.`；重新倒计时，16:44:50 `World frozen. Total freezes=2.`，因仍在首次备份的时刻起算的 3600 秒冷却内，`lastBackup` 未更新、备份未再次派发；16:44:56 status 为 `AUTO_FROZEN, freezes=2, failures=0, backups=1, currentFrozenSeconds=5, totalFrozenSeconds=30`。RCON `stop` 后记录 `World resumed after 5 seconds.`、`Stopping. Freezes=2, failures=0, backups=1.`，正常保存全部维度并退出，Gradle `BUILD SUCCESSFUL`，端口无残留。
 - 原始本机日志（未提交）：`work/v121-repro-build1.log`、`work/v121-repro-build2.log`、`work/v121-runserver.log`、`work/v121-rcon-evidence.log`、`work/v121-integrated-check.log`；构建与 smoke 进程均已结束。
-- 仍未做：向 GitHub 推送/开 PR/打标签或发布 Release；更新线上多语言主页的版本卡；真实客户端与第三方备份模组/真实磁盘故障测试。详见 [TEST_PLAN.md](TEST_PLAN.md)。
+- **远端发布与官方产物（2026-12-25）**：分支 `release/v1.2.1` 提交 `80e5c0a` 推送并创建 GitHub PR #4（附 dsh 徽章），PR Build [51770184803](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770184803) Ubuntu/Windows 成功；合并提交 `1faad32` 的 main Build [51770493237](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770493237) 成功；annotated tag 对象 `ce9a6cfa41d29d75aaeeb479bcfce8934dcc1330` 的 [Build 51770721164](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770721164) Ubuntu/Windows/Release 三 job 成功。[Release v1.2.1](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.1) 于 10:30:50 UTC 发布，非 draft/非 prerelease，API `releases/latest` 返回 `v1.2.1`。
+- **官方 Release 附件**（独立下载至 `work/release-v1.2.1-assets` 校验）：`serverstasis-1.2.1.jar` **1,584,732 字节**、SHA-256 `56b481b7560b587800a8a737f9bad4f61e50434d8bb3886e0c1bf56be6e55b5a`；`serverstasis-1.2.1-sources.jar` 1,578,474 字节、SHA-256 `d1f20d34ab0c8e0eeab95ab2801c6bc6027726e688022c0075a566121c4e5d76`；`.sha256` 内容与官方主 Jar 实测一致，GitHub API 上传 digest 一致，ZIP `testzip()` 无损坏。
+- **跨 OS 哈希差异定位**：官方 Linux Jar 与本机 Windows Jar 的 12 个文件条目中，11 个（manifest、全部 9 个 `.class`、展开的 TOML、logo）解压大小和 CRC 完全相同；仅纯文本 `assets/serverstasis/lang/en_us.json` 因 Windows 工作副本 CRLF 为 233 字节、Linux CI LF 为 228 字节，导致整包长度差 3 字节与哈希不同。两者语义一致且各在自身平台可重现；下载/校验以官方 Release `.sha256` 为准，本机 Windows 的 `.sha256` 亦与其本地产物一致。
+- **本次仍未做**：真实第三方备份模组/异步完成回执验证、真实客户端登录、多玩家并发、真实磁盘只读/满、生产大型整合包长时间运行。线上主页已更新为 V1.2.1 的公开说明与诚实边界，详细待测见 [TEST_PLAN.md](TEST_PLAN.md)。
 
 ---
 

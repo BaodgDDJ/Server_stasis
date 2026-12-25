@@ -16,20 +16,21 @@ Server Stasis 基于 Hrodebert81 的 Server Stasis 1.0.0（MIT License）。1.2.
 
 ## 📦 版本与下载
 
-项目同时维护两条清晰的版本线，两个版本都有独立标签、GitHub Release、主 Jar、源码 Jar 与 SHA-256 校验文件：
+项目同时维护两条清晰的版本线，当前已有三个正式 Release，均附主 Jar、源码 Jar 与 SHA-256 校验文件：
 
 | 版本 | 定位 | 运行 / 构建基线 | 维护位置与下载 |
 |---|---|---|---|
-| **V1.2.1**（本机验证候选，尚未打标签发布） | 在 V1.2.0 质量基线上新增空闲备份、版本单一来源与状态显示修正；本机构建已通过 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | 本机构建产物 `build/libs/serverstasis-1.2.1.jar`；远端发布前仍以 V1.2.0 为 Latest |
-| **V1.2.0**（GitHub 当前 Latest） | 已发布的正式版，完整资源、23 个单测、双平台 CI 与真实专用服务端冒烟 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | [`main`](https://github.com/BaodgDDJ/Server_stasis/tree/main) · [Release v1.2.0](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.0) |
+| **V1.2.1**（Latest，推荐新部署） | 最新正式版：在 V1.2.0 质量基线上新增可选空闲备份、版本单一来源与状态显示修正；31 项测试、双平台 CI、真实专用服务端冒烟通过 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | [`main`](https://github.com/BaodgDDJ/Server_stasis/tree/main) · [Release v1.2.1](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.1) |
+| **V1.2.0**（上一稳定版，供回退） | 已被 V1.2.1 取代的上一版：完整资源、23 个单测、双平台 CI 与真实专用服务端冒烟；其质量修复全部包含在 V1.2.1 中 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | [Release v1.2.0](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.0) |
 | **V1.1.0 — Stability Edition**（维护线） | 为希望保持在 V1.1.0 保守基线、同时获得稳定性修订与质量门禁的服主维护 | 构建基线 NeoForge `21.1.194`；Minecraft `[1.21.1]`；NeoForge `[21.1.0,)`；JDK 21 | [`release/1.1.0`](https://github.com/BaodgDDJ/Server_stasis/tree/release/1.1.0) · [Release v1.1.0](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.1.0) |
 
 维护策略：
 
 - **V1.2.x** 是默认开发主线，承载新功能、新依赖基线与持续质量改进。
-- **`release/1.1.0`** 保留六轮 Stability Edition 修订与 V1.1.0 的 NeoForge `21.1.194` / Minecraft `1.21.1` 基线，只回移稳定性、兼容性、安全性、测试和构建修复。V1.1.0 的 GitHub Release 明确标记为**非 Latest**，不会取代 V1.2.0。
+- **`release/1.1.0`** 保留六轮 Stability Edition 修订与 V1.1.0 的 NeoForge `21.1.194` / Minecraft `1.21.1` 基线，只回移稳定性、兼容性、安全性、测试和构建修复。V1.1.0 的 GitHub Release 明确标记为**非 Latest**，不会取代 V1.2 主线。
 - 每个 Release 均附 `serverstasis-<version>.jar`、`serverstasis-<version>-sources.jar`、`serverstasis-<version>.jar.sha256`；运行只安装主 Jar。下载后请用校验文件验证完整性，并为所选基线备份世界与模组列表。
-- **V1.2.1 当前状态**：已在本地完成源码集成、清洁构建、31 项单元测试、Jar 体检/校验和与真实专用服务端空闲备份冒烟；**尚未推送、打标签或创建 GitHub Release**。因此 [线上多语言主页](https://baodgddj.github.io/Server_stasis/) 与 GitHub Latest 目前仍介绍 V1.2.0；本地测试进程与 RCON 已关闭，不随工程交付运行数据。
+- **V1.2.1 已于 2026-12-25 正式发布**：[PR #4](https://github.com/BaodgDDJ/Server_stasis/pull/4) 经 Ubuntu + Windows CI 全绿后合并到 `main`（`1faad32`），annotated tag `v1.2.1` 触发 Release 工作流成功（[tag run](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770721164)）。GitHub API 的 Latest 为 `v1.2.1`；[线上多语言主页](https://baodgddj.github.io/Server_stasis/) 同步展示 V1.2.1。官方 Release 产物由 Ubuntu CI 构建：主 Jar **1,584,732 字节**，SHA-256 `56b481b7560b587800a8a737f9bad4f61e50434d8bb3886e0c1bf56be6e55b5a`，与 Release 附件 `.sha256` 一致。
+- **为何本机 Windows Jar 的哈希不同**：本机重建的主 Jar 为 1,584,735 字节、哈希 `4143a5e3…ac7c781`。逐条目比较后，唯一差异是 `assets/serverstasis/lang/en_us.json` 在 Windows 工作副本按 CRLF 展开（233 字节），Linux CI 为 LF（228 字节）；其余 11 个文件的解压大小与 CRC 完全相同，两个产物均通过 `verifyJar` 与独立 ZIP 校验。对外分发/校验请以官方 Release 的附件及 `.sha256` 为准；同一 OS 内重复清洁构建哈希稳定。
 
 ## v1.2.1 新增了什么
 
@@ -59,7 +60,7 @@ Server Stasis 基于 Hrodebert81 的 Server Stasis 1.0.0（MIT License）。1.2.
 
 ## 安装
 
-1. 使用 V1.2.1 本机构建产物 `build/libs/serverstasis-1.2.1.jar`（正式发布后则可从 GitHub Release 下载）。
+1. 从 [GitHub Release v1.2.1](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.1) 下载 `serverstasis-1.2.1.jar`，并用同一 Release 的 `.sha256` 校验（本机构建产物也位于 `build/libs/`）。
 2. 将 Jar 放入服务端 `mods/` 目录。
 3. 确认服务端使用 Java 21 与兼容的 NeoForge 21.1.x，然后正常启动。
 4. 首次启动会生成 `config/serverstasis-common.toml`。
@@ -157,6 +158,7 @@ Linux/macOS 使用 `./gradlew`，Windows 使用 `.\gradlew.bat`。构建产物�
 - `build` 矩阵：`ubuntu-latest`、`windows-latest`，使用 Temurin JDK 21 与 `gradle/actions/setup-gradle`，执行 `clean build`（包含单元测试与 Jar 校验）。
 - 成功时上传 Jar、源码 Jar 与校验和，保留 30 天；失败时额外上传测试与构建报告，保留 7 天。
 - 推送 `v*` 标签且两个平台都成功后，`release` 任务校验 `v${GITHUB_REF_NAME}` 等于 `gradle.properties` 的 `mod_version`，用内置 `GITHUB_TOKEN` 创建 GitHub Release 并附加 Linux 产物。
+- **V1.2.1 实际运行**：PR #4 的 [Build 51770184803](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770184803) Ubuntu + Windows 均成功；合并提交 `1faad32` 的 main [Build 51770493237](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770493237) 成功；annotated tag 对象 `ce9a6cf`（解引用到 `1faad32`）的 [Build 51770721164](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770721164) 三个 job 均成功并发布 Release。已下载官方附件独立校验：`.sha256` 与主 Jar 哈希一致，ZIP CRC 完好，`META-INF`、所有类、logo 与语言资源齐全。
 
 ## 多 Agent 协作与风险控制
 
@@ -171,11 +173,12 @@ git tag -a v1.2.1 -m "Server Stasis 1.2.1"
 git push origin main --follow-tags   # 或推送修复分支并合并后打标签
 ```
 
-标签名必须为 `v<mod_version>`，例如 `v1.2.1`。V1.2.1 目前只完成本地验证，未执行上述推送/标签步骤。
+标签名必须为 `v<mod_version>`，例如 `v1.2.1`。V1.2.1 已按此流程推送 annotated tag `ce9a6cfa41d29d75aaeeb479bcfce8934dcc1330`（指向 `1faad32`），Release 工作流于 2026-12-25 10:30:50 UTC 发布成功。
 
 ## 测试范围与已知边界
 
 - **已由单元测试覆盖（31 项）**：保留 1.2.0 的 23 个控制器场景并新增 7 个空闲备份场景——默认关闭、冻结后执行/顺序/状态计数、冷却内跳过与精确到期边界、零冷却、空/null/空白命令跳过、命令异常不撤销冻结不计失败且下次冻结重试、冻结前保存与备份的顺序；另加 1 个 `BuildInfo` 与 Gradle 版本一致性守卫。活动/离开保护窗现在断言 `ACTIVE`，直到倒计时真正开始才进入 `COUNTDOWN`。
+- **已由远端 CI 与正式 Release 验证（2026-12-25）**：PR #4、合并后的 main、标签 `v1.2.1` 三次工作流均成功；Ubuntu 与 Windows 两条矩阵都执行了 `clean build --no-daemon`（含 31 项测试与 `verifyJar`）。正式 Release 的 3 个附件均上传成功且 GitHub API `releases/latest` 返回 `v1.2.1`。官方 Ubuntu 主 Jar 为 1,584,732 字节 / `56b481b7…e55b5a`；本机 Windows 重建为 1,584,735 字节 / `4143a5e3…ac7c781`，逐条目仅 `en_us.json` 的 CRLF/LF 长度差（233/228 字节），其余 11 个文件 CRC 全部一致；这不是行为或代码差异，校验时以所下载平台/Release 的 `.sha256` 为准。
 - **已在真实专用服务端冒烟（无客户端，2026-12-25）**：以 JDK 21 启动 NeoForge `21.1.268` Dedicated Server（`runServer`，真实事件链与世界），模组加载并初始化 `1.2.1`；空服经倒计时后自动冻结，日志出现真实服务端 `say` 标记，随后 `/stasis status` 返回 `AUTO_FROZEN, freezes=1, backups=1`；管理员外部 `/tick unfreeze` 被检测为外部解冻并清理所有权，随后第二次自动冻结 `freezes=2` 但仍在 3600 秒冷却内，`backups` 保持 `1`；RCON `stop` 优雅停服、保存全部维度、零失败计数。主进程退出码 0，端口无残留。
 - **仍需实机回归**：真实备份模组命令（本轮用原版 `say` 验证任意控制台命令派发，未安装第三方备份模组）、真实客户端登录后的自动恢复（T2/T4c）、真实存档故障/磁盘只读（T9）、真实玩家快速进出事件（T10）、完整冻结行为矩阵的客户端侧（T14）、损坏 TOML 启动（T6b 后半）、与 200+ 模组共存（T13）。单元测试通过伪主机与伪时钟驱动同一状态机；`runServer` 使用工程类路径，安装包完整性由 `verifyJar`/独立 ZIP 检查保证，两者都不等同于生产服全量验证。
 - 1.1.0 / 1.2.0 CHANGELOG 中列出的行为约定继续保留；1.2.1 仅新增可选备份与版本生成，不更改默认冻结策略。

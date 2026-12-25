@@ -5,9 +5,9 @@
 
 ---
 
-## 1.2.1 验证快照（2026-12-25，本地验证候选）
+## 1.2.1 验证快照（2026-12-25，已正式发布为 GitHub Latest）
 
-> 范围：在 `release/v1.2.1`（从已发布 `main` ccaa01a 出发）上叠加空闲备份、`BuildInfo` 生成与活动保护窗状态修正。**未推送 GitHub、未跑远端 1.2.1 CI、未打标签/发 Release**；以下全部为本机实际执行结果，历史 1.2.0 证据保留在本节之后。
+> 范围：在 `release/v1.2.1`（从 `main` ccaa01a 出发）上叠加空闲备份、`BuildInfo` 生成与活动保护窗状态修正。先完成本地证据，再推送分支 PR #4 → 双平台 CI → 合并 `1faad32` → annotated tag `v1.2.1` → 标签驱动 Release；以下区分「本机 Windows 实际执行」「远端 Linux/Windows CI 实际执行」「官方 Release 附件独立下载校验」，历史 1.2.0 证据保留在本节之后。
 
 ### 已实际执行的检查
 
@@ -20,6 +20,11 @@
 | 独立 ZIP 与元数据检查 | Python `zipfile.ZipFile.testzip()`、逐条目读取、`en_us.json` JSON 解析、`neoforge.mods.toml`/`MANIFEST.MF` 读取 | **通过**：ZIP 无损坏，资源非占位且成员完整；`serverstasis-1.2.1-sources.jar` 同时生成 |
 | 主 Jar 校验和 | Gradle 写出 `.sha256`；独立 Get-FileHash SHA-256 比对 | **通过**：`4143a5e3ba425067112dfb723302d3be3ce83e0959b008195b5aed0ccac7c781`，校验和文件格式 `hash  filename` 兼容 `sha256sum -c` |
 | 可重现性 | 两轮均 `clean build --no-build-cache --rerun-tasks` 后比较主 Jar | **通过**：两次大小均为 1,584,735 字节，SHA-256 完全相同 |
+| 远端 PR CI（Ubuntu + Windows） | PR #4 head `80e5c0a`；[Build 51770184803](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770184803) | **completed/success**；矩阵 Ubuntu、Windows 均通过（`clean build --no-daemon` 包含31测试与 verifyJar） |
+| 合并后 main CI（Ubuntu + Windows） | merge `1faad32`；[Build 51770493237](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770493237) | **completed/success**；Ubuntu、Windows 均通过；Release job 正确 skipped |
+| 标签构建与 GitHub Release | annotated tag `ce9a6cfa41d29d75aaeeb479bcfce8934dcc1330` → `1faad32`；[Build 51770721164](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770721164) | **completed/success**：Build Ubuntu、Build Windows、Publish tagged release 三个 job 均成功；Release v1.2.1 于 10:30:50 UTC 发布，非 draft/非 prerelease |
+| 官方 Release 附件独立下载验证 | 下载至 `work/release-v1.2.1-assets` 后算 SHA-256、检查 API digest、ZIP testzip、逐条目 CRC、metadata | **通过**：官方 `serverstasis-1.2.1.jar` 1,584,732 字节 / `56b481b7560b587800a8a737f9bad4f61e50434d8bb3886e0c1bf56be6e55b5a`；`.sha256` 内容一致；源码 Jar 1,578,474 字节 / `d1f20d34ab0c8e0eeab95ab2801c6bc6027726e688022c0075a566121c4e5d76`；ZIP 无损坏且元数据 version1.2.1 / SERVER |
+| 跨平台产物差异定位 | 对比官方 Linux Jar 与本机 Windows Jar 的 ZIP 条目大小/CRC | 12 个文件中 11 个完全相同；唯一差异为纯文本 `assets/serverstasis/lang/en_us.json` 的 LF（228 字节）vs Windows CRLF（233 字节）；无类/资源语义差异，各自在本平台可重现，官方校验以 Release `.sha256` 为准 |
 | 真实专用服务端冒烟 | `gradlew.bat runServer --offline --no-daemon --init-script <本机镜像脚本>`；JDK 21、NeoForge 21.1.268 / Minecraft 1.21.1、隔离开发世界、RCON 127.0.0.1:25576；无客户端 | **通过**：真实模组初始化 1.2.1；首次自动冻结后执行配置的 `say` 命令且仅一次；`/stasis status` 报 `backups=1`；外部解冻后再次冻结 `freezes=2` 但冷却内跳过备份；RCON `stop` 优雅退出，退出码 0，端口无残留 |
 
 > 网络说明：来访 Copilot 的失败是沙箱禁止 daemon IPC/写缓存、隔离后不能下载，以及 raw 离线时仓库 URL 与缓存键不一致；并非源码编译错误。本机使用已缓存依赖 + 仅本机的 NeoForged CDN 镜像 init 脚本离线完成。该脚本、绝对 JDK 路径、RCON 端口/密码与 `run/` 均不写入仓库。
@@ -61,9 +66,9 @@
 
 ### 1.2.1 尚未验证 / 明确边界
 
-- **未发布**：没有创建 PR、远端 Actions 运行、标签、GitHub Release，也没有更新 `main`、线上主页或 GitHub Latest；需要在获得正式发布决定后单独完成并可回退。
+- **发布事实**：已创建并合并 PR #4、三次远端工作流均成功、annotated tag 与 Release 已发布，GitHub API `releases/latest` 为 `v1.2.1`；主 README、CHANGELOG、TEST_PLAN、六语言页面与 Pages 线上同步。回滚点：上一稳定 Release `v1.2.0` 仍在，PR #4 前一 main 为 `ccaa01a`。
 - **未安装第三方备份模组**：真实服务端用 `say` 验证配置值解析、派发时机、日志与实际命令执行；未验证某个备份模组的创建命令、耗时/异步完成语义、索引写入或外部存储。`performPrefixedCommand` 的成功返回仅表示命令已成功派发/处理，不等于第三方异步备份已完成并验证可恢复。
-- **未做真实磁盘满/只读、真实客户端登录/多玩家并发、崩溃恢复、大型整合包或生产服长时间运行**；`save-all` 为默认示例命令但未在真实磁盘上验证其备份语义；这些仍按原有 T2/T4c/T6b/T9/T10/T13/T14 待回归。
+- **未做真实磁盘满/只读、真实客户端登录/多玩家并发、崩溃恢复、大型整合包或生产服长时间运行**；`save-all` 为默认示例命令但未在真实磁盘上验证其备份语义；成品 Release Jar 未单独安装在独立生产服务端，只完成附件完整性与类/资源对比，运行冒烟使用 ModDev runtime 类路径；这些仍按原有 T2/T4c/T6b/T9/T10/T13/T14 待回归。
 - 未来应保留的改进：若某备份模组命令是异步的，可考虑在后续版本提供可配置的“备份完成回执”集成；当前版本不声称具备该能力。1.2.1 中 `backups` 表示成功派发的命令次数，不保证远端备份可用。
 
 ---

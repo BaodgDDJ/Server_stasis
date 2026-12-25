@@ -107,9 +107,9 @@
           <p class="hero-kicker">Let the world rest.</p>
           <p class="hero-lede">A lightweight server-side mod for Minecraft 1.21.1. When the last player logs off, Server Stasis quietly freezes the world tick. The moment someone returns, everything wakes up — instantly.</p>
           <div class="hero-cta">
-            <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar" target="_blank" rel="noopener noreferrer">
+            <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.1/serverstasis-1.2.1.jar" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
-              Download v1.2.0
+              Download v1.2.1
             </a>
             <a class="secondary-btn" href="#versions">
               Explore both release lines
@@ -161,7 +161,7 @@
       </div>
 
       <div class="container hero-stats reveal">
-        <div class="stat"><strong>23</strong><span>deterministic unit tests</span></div>
+        <div class="stat"><strong>31</strong><span>deterministic unit tests</span></div>
         <div class="stat"><strong>2<span class="stat-times">×</span></strong><span>OS build matrix</span></div>
         <div class="stat"><strong>0</strong><span>client-side installs</span></div>
         <div class="stat"><strong>MIT</strong><span>open source, MIT</span></div>
@@ -239,7 +239,7 @@
             </div>
           </article>
         </div>
-        <p class="features-footnote reveal">Commands and configuration stay consistent across both maintained release lines.</p>
+        <p class="features-footnote reveal">Core commands and configuration stay consistent across both maintained release lines, and V1.2.1 adds an optional idle-backup hook.</p>
       </div>
     </section>
 
@@ -262,7 +262,7 @@
             </li>
             <li class="step">
               <span class="step-num">03</span>
-              <div><h3>Freeze — or retry</h3><p>When the countdown finishes, it optionally saves the world and freezes the tick loop. If freezing fails, it backs off and retries safely.</p></div>
+              <div><h3>Freeze — or retry</h3><p>When the countdown finishes, it optionally saves the world and freezes the tick loop. V1.2.1 can then run your configured backup command, subject to its cooldown. If freezing fails, it backs off and retries safely.</p></div>
             </li>
             <li class="step">
               <span class="step-num">04</span>
@@ -342,7 +342,7 @@
           <article class="install-step reveal">
             <span class="install-num">2</span>
             <h3>Drop it in mods/</h3>
-            <p>Place <code>serverstasis-1.2.0.jar</code> — or the 1.1.0 maintenance build — into your NeoForge server&#x27;s <code>mods/</code> folder.</p>
+            <p>Place <code>serverstasis-1.2.1.jar</code> — or the 1.1.0 maintenance build — into your NeoForge server&#x27;s <code>mods/</code> folder.</p>
           </article>
           <article class="install-step reveal">
             <span class="install-num">3</span>
@@ -366,10 +366,10 @@
             <div class="version-aurora" aria-hidden="true"></div>
             <div class="version-topline">
               <span class="version-badge version-badge--latest">LATEST · RECOMMENDED</span>
-              <span class="version-vcode">v1.2.0</span>
+              <span class="version-vcode">v1.2.1</span>
             </div>
-            <h3>Server Stasis 1.2.0</h3>
-            <p class="version-desc">The latest release. Built against NeoForge 21.1.268 and declares support for the broader Minecraft 1.21.1–1.21.x range.</p>
+            <h3>Server Stasis 1.2.1</h3>
+            <p class="version-desc">The latest release. Adds an opt-in idle-backup hook: after a successful auto-freeze it can run a configured console command, with a configurable cooldown and an observable backup count. Built against NeoForge 21.1.268 and declares support for Minecraft 1.21.1–1.21.x.</p>
             <p class="version-tagline">For new deployments and servers on a modern NeoForge 21.1.x baseline.</p>
             <ul class="version-tags">
               <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Minecraft [1.21.1, 1.22)</li>
@@ -377,15 +377,15 @@
               <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>JDK 21 · Gradle 8.14.3</li>
             </ul>
             <div class="version-actions">
-              <a class="primary-btn primary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar" target="_blank" rel="noopener noreferrer">
+              <a class="primary-btn primary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.1/serverstasis-1.2.1.jar" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
-                Download v1.2.0
+                Download v1.2.1
               </a>
-              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.0" target="_blank" rel="noopener noreferrer">Release notes<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.1" target="_blank" rel="noopener noreferrer">Release notes<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
             </div>
             <div class="version-foot">
-              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.0/serverstasis-1.2.0.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>SHA-256 checksum</a>
-              <span class="version-stats">23 tests · 2 OS · MIT</span>
+              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.1/serverstasis-1.2.1.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>SHA-256 checksum</a>
+              <span class="version-stats">31 tests · 2 OS · MIT</span>
             </div>
           </article>
 
@@ -418,7 +418,7 @@
 
         <div class="upgrade-note reveal">
           <div class="upgrade-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg></div>
-          <div><h3>Not sure which one to pick?</h3><p>New deployments should start with V1.2.0. V1.1.0 stays fully supported for conservative upgrades on its original baseline. Both ship with 23 tests, verified jars and checksums.</p></div>
+          <div><h3>Not sure which one to pick?</h3><p>New deployments should start with V1.2.1. V1.1.0 stays fully supported on its original baseline. Both lines ship verified jars and checksums; the V1.2 line currently carries 31 deterministic unit tests.</p></div>
         </div>
       </div>
     </section>
@@ -435,7 +435,7 @@
           <div class="quality-list">
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-              <div><h3>23 deterministic unit tests</h3><p>The controller runs behind a small host port with an injectable clock and config. State transitions are tested on a plain JVM without booting Minecraft.</p></div>
+              <div><h3>31 deterministic unit tests</h3><p>The controller runs behind a small host port with an injectable clock and config. State transitions are tested on a plain JVM without booting Minecraft.</p></div>
             </article>
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
@@ -443,11 +443,11 @@
             </article>
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-              <div><h3>Every jar is inspected</h3><p>The verifyJar gate checks version metadata, classes, server-side environment, logo and language assets — then writes a SHA-256 checksum.</p></div>
+              <div><h3>Every jar is inspected</h3><p>The verifyJar gate checks version metadata, generated BuildInfo, classes, server-side environment, logo and language assets — then writes a SHA-256 checksum.</p></div>
             </article>
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-              <div><h3>Real dedicated-server smoke tests</h3><p>Both lines were exercised on a real headless NeoForge server: auto-freeze, post-freeze scheduling, commands, frozen-time stats and graceful shutdown.</p></div>
+              <div><h3>Real dedicated-server smoke tests</h3><p>Both lines were exercised on a real headless NeoForge server: auto-freeze, post-freeze scheduling, commands, frozen-time stats and graceful shutdown. The V1.2.1 smoke run also exercised an idle-backup command and its cooldown.</p></div>
             </article>
           </div>
         </div>
@@ -458,12 +458,12 @@
             <div class="evidence-bar"><div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div><span>VERIFICATION SNAPSHOT</span></div>
             <div class="evidence-lines">
               <p><span class="ev-prompt">$</span> gradlew clean build</p>
-              <p><span class="ev-ok">✓</span> <span>23 / 23 unit tests passed</span><b>PASS</b></p>
+              <p><span class="ev-ok">✓</span> <span>31 / 31 unit tests passed</span><b>PASS</b></p>
               <p><span class="ev-ok">✓</span> <span>verifyJar passed · artifacts checksummed</span><b>PASS</b></p>
               <p><span class="ev-ok">✓</span> <span>Ubuntu + Windows CI · success</span><b>PASS</b></p>
               <p><span class="ev-ok">✓</span> <span>dedicated server · freeze → resume → clean stop</span><b>PASS</b></p>
               <div class="evidence-contract">
-                <span>serverstasis-1.2.0.jar</span><span class="contract-line"></span><span>SHA-256</span><span class="contract-line"></span><span class="ev-ok">verified</span>
+                <span>serverstasis-1.2.1.jar</span><span class="contract-line"></span><span>SHA-256</span><span class="contract-line"></span><span class="ev-ok">verified</span>
               </div>
             </div>
           </div>
@@ -471,7 +471,7 @@
             <div class="honesty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="M12 8v5m0 3h.01"/></svg></div>
             <div>
               <h3>Honest about the edges.</h3>
-              <p>Real client login, disk I/O failure injection, malformed TOML startup and large modpack coexistence stay on the manual test plan until they are proven. The repo records what passed — and what has not been tested yet.</p>
+              <p>Third-party backup completion, real client login, disk I/O failure injection, malformed TOML startup and large modpack coexistence stay on the manual test plan until they are proven. The repo records what passed — and what has not been tested yet.</p>
               <div class="honesty-links">
                 <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/TEST_PLAN.md" target="_blank" rel="noopener noreferrer">Read the test plan<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
                 <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Read the changelog<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
@@ -530,7 +530,7 @@
         <p class="footer-tagline">Quiet when empty. Ready when you are.</p>
       </div>
       <div class="footer-meta">
-        <a class="footer-release" href="https://github.com/BaodgDDJ/Server_stasis/releases/latest" target="_blank" rel="noopener noreferrer"><span></span>Latest release: v1.2.0</a>
+        <a class="footer-release" href="https://github.com/BaodgDDJ/Server_stasis/releases/latest" target="_blank" rel="noopener noreferrer"><span></span>Latest release: v1.2.1</a>
         <p>MIT License · Original mod by Hrodebert81 · Maintained by BaodgDDJ and contributors.</p>
         <p class="footer-quiet">No trackers. No external fonts. Just a small page about a quiet mod.</p>
       </div>
