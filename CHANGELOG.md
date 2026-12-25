@@ -1,11 +1,41 @@
 # Server Stasis 更新日志
 
-本文件记录 Server Stasis 的版本进展：当前发布为 1.2.0，下方保留 1.1.0「Stability Edition」的六轮审查历史。
+本文件记录 Server Stasis 的版本进展：GitHub 当前发布为 1.2.0；1.2.1 已完成本机构建与验证、等待发布决定，下方保留 1.1.0「Stability Edition」的六轮审查历史。
 上游基线：Server Stasis 1.0.0（作者 Hrodebert81，MIT 许可）。
 
 ---
 
-## 未发布 · 多语言项目主页（2026-12-24）
+## 2026-12-25 · 1.2.1：可选空闲备份与版本单一来源（本地验证候选，尚未发布）
+
+**状态：源码、完整资源与产物均在本地验证。基于最新 `release/v1.2.1` 从 `main`（ccaa01a）清洁构建通过；31 / 31 单元测试通过；`verifyJar` 与独立 ZIP/哈希检查通过；两次无缓存重建主 Jar 哈希一致；真实 NeoForge 21.1.268 Dedicated Server 上验证首次冻结后执行配置的备份命令、冷却内第二次冻结跳过，优雅停服。未推送、未打标签、未创建 GitHub Release，因此 README、线上主页与 GitHub Latest 仍以 V1.2.0 为已发布版本。以下为完整本地证据。**
+
+### 接管背景：截图中的失败是什么
+
+- 工作区 `ServerStasis-1.2.1` 草稿所处环境的沙箱阻止 Gradle daemon 的本机 IPC/缓存访问，同时隔离用户目录后无法下载发行包；随后尝试离线解析 `neoform-runtime:1.0.37` 又因仓库 URL/缓存键不匹配失败。这是**本机环境/依赖解析问题，不是 Java 编译错误**。
+- 换用本机已缓存的 Gradle 8.14.3/NeoForge 依赖与本地镜像 init 脚本后，草稿本身可以编译；但草稿是从旧 1.1 代码分叉，只含 4 个 Java 源文件，缺 logo、语言资源、测试、许可证、CI 与站点，且没有 `verifyJar`；它生成的 Jar 仅 **14,909 字节**，缺 `serverstasis/logo.png` 和 `assets/serverstasis/lang/en_us.json`，不能作为完整发布包。
+- 因此没有直接把“能编译的 14.9 KB 空壳”当成交付，而是保留草稿新增意图、把变更移植到已验证的 1.2.0 主线，补齐资源、测试、门禁与实机验证。原始草稿仅备份于本机 `work/backup/ServerStasis-1.2.1-incoming`，不在最终工程中。
+
+### 新增与行为
+
+- `StasisConfig` 新增 COMMON 配置：`backupOnFreeze`（默认 `false`）、`backupCommand`（默认 `save-all`）、`backupCooldownSeconds`（默认 `1800`，范围 `0..86400`）。
+- `StasisSettings` 快照新增不可变 `backup` / `backupCommand` / `backupCooldown`；旧 8 参构造器仅用于不涉及备份的测试并默认关闭。`StasisHost` 新增 `runConsoleCommand` 端口，生产适配器通过 `MinecraftServer.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command)` 在服务端线程派发。
+- `StasisController.freezeWorld` 在先保存、调用 `setFrozen(true)`、设置 `AUTO_FROZEN` 并记录成功冻结后调用 `runIdleBackup(now)`。开关关闭、命令 null/空白、仍在冷却内均直接跳过；成功才更新 `lastBackup`、递增 `backupCount` 并记录日志；`RuntimeException` 只记警告，保留冻结与所有权，不增加 `failures`、不启动 retry，也不在持续冻结期间循环重试。
+- `/stasis status` 新增 `backups=<n>`；`Stopping` 日志附 `backups`；保留原有全部字段与兼容别名 `frozenSeconds`。草稿中意外移除该兼容字段的部分没有带入。
+- `generateBuildInfo` 根据 `mod_version` 生成 `BuildInfo.VERSION`；`ServerStasis` 初始化日志改用 `BuildInfo.VERSION`；`verifyJar` 要求 `BuildInfo.class`；`BuildInfoTest` 对照 Gradle 注入的期望版本，确保 1.2.1 的元数据、运行日志、文件名和测试同步。
+- 活动宽限/离开 1 秒保护窗尚未开始计时的分支改为 `resetCountdown(); state = State.ACTIVE;`，不再提前报告 `COUNTDOWN`；原有测试相应更新为断言 `ACTIVE`。
+
+### 验证记录（2026-12-25）
+
+- 集成后首轮 `clean check --offline --no-daemon`：`StasisControllerTest` **30 / 30**、`BuildInfoTest` **1 / 1**，`verifyJar` 通过，无编译警告/错误。随后连续两次 `clean build --no-cache --rerun-tasks --offline --no-daemon` 均 `BUILD SUCCESSFUL`，再次运行全部 31 项测试并产出主 Jar、源码 Jar 与校验和；两次主 Jar 大小/哈希完全一致。
+- 完整主 Jar：**1,584,735 字节**，SHA-256 `4143a5e3ba425067112dfb723302d3be3ce83e0959b008195b5aed0ccac7c781`；包含 `BuildInfo.class`、模组元数据 `version="1.2.1"`、`environment="SERVER"`、logo 与 `en_us.json`，独立 `zipfile.testzip()` 返回无损坏。
+- 真实专用服务端（`gradlew runServer`，NeoForge 21.1.268 / Minecraft 1.21.1，JDK 21，无客户端）：16:44:02 模组日志 `Server Stasis 1.2.1 initialized.`；16:44:10 Dedicated Server Done 且 RCON 就绪；16:44:20 保存后 `World frozen. Total freezes=1.`，紧接着真实服务端输出 `[Server] [IdleBackup] marker-fired-after-freeze` 并记录 `Total backups=1`；16:44:44 `/stasis status` 返回 `AUTO_FROZEN, frozen=true, ownsFreeze=true, freezes=1, failures=0, backups=1, currentFrozenSeconds=23, totalFrozenSeconds=23, frozenSeconds=23`。
+- 同一运行：RCON `tick unfreeze` 后控制器记录 `External unfreeze detected, clearing ownership.`；重新倒计时，16:44:50 `World frozen. Total freezes=2.`，因仍在首次备份的时刻起算的 3600 秒冷却内，`lastBackup` 未更新、备份未再次派发；16:44:56 status 为 `AUTO_FROZEN, freezes=2, failures=0, backups=1, currentFrozenSeconds=5, totalFrozenSeconds=30`。RCON `stop` 后记录 `World resumed after 5 seconds.`、`Stopping. Freezes=2, failures=0, backups=1.`，正常保存全部维度并退出，Gradle `BUILD SUCCESSFUL`，端口无残留。
+- 原始本机日志（未提交）：`work/v121-repro-build1.log`、`work/v121-repro-build2.log`、`work/v121-runserver.log`、`work/v121-rcon-evidence.log`、`work/v121-integrated-check.log`；构建与 smoke 进程均已结束。
+- 仍未做：向 GitHub 推送/开 PR/打标签或发布 Release；更新线上多语言主页的版本卡；真实客户端与第三方备份模组/真实磁盘故障测试。详见 [TEST_PLAN.md](TEST_PLAN.md)。
+
+---
+
+## 2026-12-24 · 多语言项目主页上线（随 main / Pages）
 
 - 新增公开静态项目主页，默认英文根路径，并提供简体中文、繁體中文、日本語、한국어、Español 五个本地化页面；首次访问可按浏览器语言跳转，手动选择会记忆在 `localStorage`。
 - 页面展示两条维护版本线的兼容基线与下载、23 项单测 / 双平台 CI / Jar 校验 / 校验和 / 真实专用服务端冒烟证据，并如实列明尚未人工实测的边界。
@@ -16,7 +46,7 @@
 
 ---
 
-## 2026-12-24 · 1.2.0：可验证、可重现的发布基线（当前）
+## 2026-12-24 · 1.2.0：可验证、可重现的发布基线
 
 **状态：本地清洁构建、23 个单元测试、主 Jar 校验全部通过；隔离 NeoForge 21.1.268 专用服务端的无玩家冒烟测试通过（自动冻结、冻结后事件仍调度、状态/时长、命令、外部冻结、接管热重载、优雅停服）。真实客户端登录与 200+ 模组共存仍按 `TEST_PLAN.md` 待回归。**
 

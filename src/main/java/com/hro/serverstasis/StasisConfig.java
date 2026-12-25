@@ -3,7 +3,7 @@ package com.hro.serverstasis;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Server Stasis 1.2.0
+ * Server Stasis 1.2.1
  *
  * NOTE: SPEC must stay the LAST field assigned in the static block.
  * Java runs static initialisers in declaration order, so moving
@@ -62,6 +62,31 @@ public final class StasisConfig {
         BUILDER
             .comment("Verbose logging.")
             .define("debug", false);
+
+    public static final ModConfigSpec.BooleanValue BACKUP_ON_FREEZE =
+        BUILDER
+            .comment(
+                "Run an idle backup command after the world has been auto-frozen.",
+                "The command is executed on the server console, for example 'save-all' or a backup mod command.",
+                "Leave backupCommand empty to disable. Default is off."
+            )
+            .define("backupOnFreeze", false);
+
+    public static final ModConfigSpec.ConfigValue<String> BACKUP_COMMAND =
+        BUILDER
+            .comment(
+                "Console command used for the idle backup (without a leading slash).",
+                "Only used when backupOnFreeze is true. Blank disables the hook."
+            )
+            .define("backupCommand", StasisSettings.DEFAULT_BACKUP_COMMAND);
+
+    public static final ModConfigSpec.IntValue BACKUP_COOLDOWN_SECONDS =
+        BUILDER
+            .comment(
+                "Minimum seconds between two successful idle backups.",
+                "0 allows a backup after every successful auto-freeze."
+            )
+            .defineInRange("backupCooldownSeconds", StasisSettings.DEFAULT_BACKUP_COOLDOWN_SECONDS, 0, 86400);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 

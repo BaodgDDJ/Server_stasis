@@ -1,11 +1,74 @@
-# Server Stasis 1.2.0 测试计划
+# Server Stasis 1.2.1 测试计划
 
 > 说明：本文件用于持续跟进测试进度。每完成一项请把 `[ ]` 改成 `[x]`，
 > 并在「实测记录」里补上日期、现象与结论。需要我协助时直接说一声。
 
 ---
 
-## 1.2.0 验证快照（2026-12-24）
+## 1.2.1 验证快照（2026-12-25，本地验证候选）
+
+> 范围：在 `release/v1.2.1`（从已发布 `main` ccaa01a 出发）上叠加空闲备份、`BuildInfo` 生成与活动保护窗状态修正。**未推送 GitHub、未跑远端 1.2.1 CI、未打标签/发 Release**；以下全部为本机实际执行结果，历史 1.2.0 证据保留在本节之后。
+
+### 已实际执行的检查
+
+| 检查 | 命令/范围 | 结果 |
+|---|---|---|
+| 控制器单元测试 | `gradlew.bat test`；JUnit Jupiter 5.11.4；伪时钟/伪主机 | **30 / 30 PASSED**（原 23 项 + 7 项空闲备份/状态语义） |
+| 生成版本守卫 | `BuildInfoTest`；Gradle 注入 `serverstasis.expectedVersion` | **1 / 1 PASSED**：生成的 `BuildInfo.VERSION` 与 `project.version` 一致 |
+| 无缓存清洁构建（两轮） | `gradlew.bat clean build --no-daemon --offline --no-build-cache --rerun-tasks --console=plain --init-script <本机镜像脚本>`；Windows、Microsoft JDK 21.0.13.1、Gradle 8.14.3、NeoForge 21.1.268 | **两轮均 BUILD SUCCESSFUL**（17s / 13s）；均执行 `generateBuildInfo`、`generateModMetadata`、编译、全部测试、`verifyJar`、`jar`、`sourcesJar` |
+| 产物门禁 | `verifyJar` | **通过**：主 Jar 1,584,735 字节；`META-INF/neoforge.mods.toml` 中 `version="1.2.1"`、`environment="SERVER"`；清单 `Implementation-Version: 1.2.1` 与 `Implementation-Title: Server Stasis`；`BuildInfo.class`、模组入口/配置/控制器/主机端口/设置类、logo、`en_us.json` 齐全 |
+| 独立 ZIP 与元数据检查 | Python `zipfile.ZipFile.testzip()`、逐条目读取、`en_us.json` JSON 解析、`neoforge.mods.toml`/`MANIFEST.MF` 读取 | **通过**：ZIP 无损坏，资源非占位且成员完整；`serverstasis-1.2.1-sources.jar` 同时生成 |
+| 主 Jar 校验和 | Gradle 写出 `.sha256`；独立 Get-FileHash SHA-256 比对 | **通过**：`4143a5e3ba425067112dfb723302d3be3ce83e0959b008195b5aed0ccac7c781`，校验和文件格式 `hash  filename` 兼容 `sha256sum -c` |
+| 可重现性 | 两轮均 `clean build --no-build-cache --rerun-tasks` 后比较主 Jar | **通过**：两次大小均为 1,584,735 字节，SHA-256 完全相同 |
+| 真实专用服务端冒烟 | `gradlew.bat runServer --offline --no-daemon --init-script <本机镜像脚本>`；JDK 21、NeoForge 21.1.268 / Minecraft 1.21.1、隔离开发世界、RCON 127.0.0.1:25576；无客户端 | **通过**：真实模组初始化 1.2.1；首次自动冻结后执行配置的 `say` 命令且仅一次；`/stasis status` 报 `backups=1`；外部解冻后再次冻结 `freezes=2` 但冷却内跳过备份；RCON `stop` 优雅退出，退出码 0，端口无残留 |
+
+> 网络说明：来访 Copilot 的失败是沙箱禁止 daemon IPC/写缓存、隔离后不能下载，以及 raw 离线时仓库 URL 与缓存键不一致；并非源码编译错误。本机使用已缓存依赖 + 仅本机的 NeoForged CDN 镜像 init 脚本离线完成。该脚本、绝对 JDK 路径、RCON 端口/密码与 `run/` 均不写入仓库。
+
+### 真实专用服务端空闲备份记录（2026-12-25）
+
+- 启动方式：在隔离 worktree `work/ServerStasis-1.2.1-dev` 执行 `gradlew.bat runServer --offline --no-daemon --init-script <本机镜像脚本>`。真实 JVM/NeoForge 事件链和开发世界；`run/` 被 `.gitignore` 忽略并仅保留于本机 worktree。注意这是 ModDev runtime 类路径冒烟，不是把成品 Jar 单独装入第三方生产服；成品完整性由 `verifyJar`/独立检查保证。
+- 专用测试配置（只在隔离 `run/config/serverstasis-common.toml`）：`enabled=true`、`emptyDelaySeconds=3`、`startupGraceSeconds=0`、`stateCheckIntervalSeconds=5`、`saveBeforeFreeze=true`、`respectManualFreeze=true`、`debug=true`、`backupOnFreeze=true`、`backupCommand="say [IdleBackup] marker-fired-after-freeze"`、`backupCooldownSeconds=3600`。其余设置与真实服务端配置同表；测试用短延迟/冷却便于观察，生产默认仍为60/1800且开关默认关闭。
+- 原始日志：`work/v121-runserver.log`、`work/v121-rcon-evidence.log`（均未提交）。
+
+| 时间（HKT） | 操作/现象 | 结果与判定 |
+|---|---|---|
+| 16:44:02 | 模组构造初始化 | `[ServerStasis] Server Stasis 1.2.1 initialized.`，证明 `BuildInfo.VERSION` 与实际构建版本一致 |
+| 16:44:10.xxx | Dedicated Server 启动完成 | `Done (4.328s)!`；RCON 监听 `0.0.0.0:25576`；`Controller started.` |
+| 16:44:15 → 16:44:20 | 空服判定、保存、冻结 | 5 秒评估周期起 `Server empty, freezing in 3 seconds.`；下一周期先保存全部维度，随后 `World frozen. Total freezes=1.` |
+| 16:44:20 | 首次冻结后立即派发备份命令 | Minecraft 输出真实控制台 `[Server] [IdleBackup] marker-fired-after-freeze`；控制器 `Idle backup command 'say [IdleBackup] marker-fired-after-freeze' executed. Total backups=1.`；**T20a 通过** |
+| 16:44:25…40 | 冻结期间继续评估 | 每 5 秒 `state=AUTO_FROZEN, players=0, frozen=true, ownsFreeze=true`；备份未重复执行 |
+| 16:44:44 | RCON `stasis status` | `state=AUTO_FROZEN, enabled=true, frozen=true, ownsFreeze=true, players=0, freezes=1, failures=0, backups=1, currentFrozenSeconds=23, totalFrozenSeconds=23, frozenSeconds=23`；新字段与兼容字段均正确 |
+| 16:44:44 | RCON `tick unfreeze`（管理员外部解冻） | 返回 `The game is running normally`；16:44:45 控制器 `World resumed after 25 seconds.`、`External unfreeze detected, clearing ownership.`，随后重新 `Server empty, freezing in 3 seconds.`；**外部解冻恢复/重新计时无回归** |
+| 16:44:50 | 第二次自动冻结 | 先保存，再 `World frozen. Total freezes=2.`；因距 16:44:20 首次成功备份仅30秒且冷却3600秒，未再次派发命令；**T20b 冷却跳过通过** |
+| 16:44:56 | RCON `stasis status` | `state=AUTO_FROZEN, frozen=true, ownsFreeze=true, players=0, freezes=2, failures=0, backups=1, currentFrozenSeconds=5, totalFrozenSeconds=30, frozenSeconds=30`；冻结总时长=第一次25秒+第二次当前5秒，备份成功计数保持1 |
+| 16:44:56 → 57 | RCON `stop` | 控制器 `World resumed after 5 seconds.`、`Stopping. Freezes=2, failures=0, backups=1.`；Minecraft `Stopping server`、全部维度保存；Gradle `BUILD SUCCESSFUL in 1m 23s`，后台任务 exit 0，25575/25576 无监听；**T11 + 优雅停服通过** |
+
+> 日志检索注意：配置命令文本被控制器引用日志记录一次，真实 `[Server] [IdleBackup] marker-fired-after-freeze` 输出仅一次；`Idle backup command ... executed` 日志恰为一次。第二次冻结没有第二份执行日志或服务端标记。
+
+### 1.2.1 相关自动化覆盖（8 项新增：7 个控制器测试 + 1 个版本守卫；另有 2 个既有测试更新断言，其余 21 个既有测试不变通过）
+
+| 测试 | 覆盖的行为 | 结果 |
+|---|---|---|
+| `idleBackupIsOptInAndDoesNotRunForOrdinaryFreeze` | 默认关闭时普通冻结不派发命令，`backups=0` | 通过 |
+| `idleBackupRunsAfterTheWorldIsFrozenAndIsReportedInStatus` | 成功后执行、执行时已冻结、`backups=1` 与 status 字段 | 通过 |
+| `backupRunsAfterPreFreezeSaveAndFreezeTransition` | 开启保存时先 `saveEverything`→冻结→备份，命令看到 `frozen=true` | 通过 |
+| `idleBackupCooldownSkipsEarlyFreezeAndAllowsTheExactBoundary` | 首次成功 t0；t1 冷却内跳过；t60 精确边界再次执行 | 通过 |
+| `zeroBackupCooldownAllowsBackupAfterEverySuccessfulFreeze` | cooldown=0 每次成功冻结都可执行 | 通过 |
+| `blankOrNullBackupCommandIsSafelySkipped` | null、空串、空白均不执行，不增加 backups/failures | 通过 |
+| `backupFailureKeepsFreezeIntactIsNotCountedAndRetriesAtNextFreeze` | 命令抛 RuntimeException：保持 AUTO_FROZEN/所有权；failures 不增、backups 不增；不循环重试；下次冻结可重试（不被上一次失败冷却锁住） | 通过 |
+| `recentJoinAndLeaveDoNotCauseAnInstantFreezeAtZeroDelay` / `recentLeaveIsGuardedSeparatelyFromOlderJoinActivity`（更新断言） | 1 秒保护窗报 ACTIVE，窗口结束才进入倒计时/零延迟冻结 | 通过 |
+| `BuildInfoTest.generatedVersionMatchesTheGradleProjectVersion` | 生成版本与 Gradle project.version 一致 | 通过 |
+
+### 1.2.1 尚未验证 / 明确边界
+
+- **未发布**：没有创建 PR、远端 Actions 运行、标签、GitHub Release，也没有更新 `main`、线上主页或 GitHub Latest；需要在获得正式发布决定后单独完成并可回退。
+- **未安装第三方备份模组**：真实服务端用 `say` 验证配置值解析、派发时机、日志与实际命令执行；未验证某个备份模组的创建命令、耗时/异步完成语义、索引写入或外部存储。`performPrefixedCommand` 的成功返回仅表示命令已成功派发/处理，不等于第三方异步备份已完成并验证可恢复。
+- **未做真实磁盘满/只读、真实客户端登录/多玩家并发、崩溃恢复、大型整合包或生产服长时间运行**；`save-all` 为默认示例命令但未在真实磁盘上验证其备份语义；这些仍按原有 T2/T4c/T6b/T9/T10/T13/T14 待回归。
+- 未来应保留的改进：若某备份模组命令是异步的，可考虑在后续版本提供可配置的“备份完成回执”集成；当前版本不声称具备该能力。1.2.1 中 `backups` 表示成功派发的命令次数，不保证远端备份可用。
+
+---
+
+## 1.2.0 历史验证快照（2026-12-24）
 
 ### 已实际执行的检查
 
