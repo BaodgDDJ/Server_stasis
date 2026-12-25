@@ -35,7 +35,7 @@ Server Stasis 基于 Hrodebert81 的 Server Stasis 1.0.0（MIT License）。1.2.
 ## v1.2.1 新增了什么
 
 - **可选空闲备份（默认关闭）**：新增 `backupOnFreeze`、`backupCommand`（默认 `save-all`）与 `backupCooldownSeconds`（默认 `1800` 秒）。只有在本模组完成一次成功的自动冻结（先按 `saveBeforeFreeze` 保存，再进入 `AUTO_FROZEN`）之后，才把配置的命令交给服务端控制台执行，适合接 `save-all` 或备份模组的创建命令。
-- **冷却只认成功**：`lastBackup` 仅在命令成功返回后更新；冷却内再次冻结会跳过。命令为空、为 null 或仅空白时不执行；命令抛 `RuntimeException` 只记录警告，不撤销冻结所有权、不增加 `failures`、不进入重试，下一次成功冻结可再次尝试。`backups` 计数与 `/stasis status` 可观测。
+- **控制器只在调用未抛异常时推进冷却**：`lastBackup` 仅在 `runConsoleCommand` 正常返回后更新；冷却内再次冻结会跳过。命令为空、为 null 或仅空白时不执行；命令抛 `RuntimeException` 只记录警告，不撤销冻结所有权、不增加 `failures`、不进入重试。**发布后实测发现限制**：原版 `performPrefixedCommand` 对未知或不完整命令可只输出控制台错误而不抛异常，此时 V1.2.1 会误把 `backups` 加一并消耗冷却；`backups` 因此只能理解为“控制器认为已派发的次数”，不是命令成功/备份完成回执。详见 [TEST_PLAN.md](TEST_PLAN.md) 的晚间补测。
 - **运行时版本单一来源**：Gradle 从 `gradle.properties` 的 `mod_version` 生成 `BuildInfo.java`，初始化日志读取 `BuildInfo.VERSION`，不再硬编码版本；`verifyJar` 同时要求 `BuildInfo.class`，单元测试断言生成值与 Gradle 项目版本一致。
 - **状态显示更诚实**：玩家活动/离开后的 1 秒保护窗口尚未真正开始倒计时时报告 `ACTIVE`，并清理可能残留的倒计时标记，不再提前显示 `COUNTDOWN`。
 - **保留 1.2.0 全部质量资产**：本版直接建立在 `main`（含端口化状态机、原有测试、完整资源、双平台 CI、Pages 工作流与 `site/`）之上，只叠加空闲备份、版本生成与状态显示修正。
@@ -92,7 +92,7 @@ Server Stasis 基于 Hrodebert81 的 Server Stasis 1.0.0（MIT License）。1.2.
 | `stateCheckIntervalSeconds` | `10` | `5..3600` | 状态评估周期 |
 | `debug` | `false` | 布尔 | 每次评估输出一行状态调试日志 |
 | `backupOnFreeze` | `false` | 布尔 | 是否在成功自动冻结后执行空闲备份命令；默认完全关闭，不改变原有行为 |
-| `backupCommand` | `save-all` | 字符串 | 服务端控制台命令（不要写开头的 `/`）；空字符串或纯空白表示跳过；可填备份模组的创建命令 |
+| `backupCommand` | `save-all` | 字符串 | 服务端控制台命令（不要写开头的 `/`）；空字符串或纯空白表示跳过。必须按具体备份模组版本的完整命令树填写；已实测 Simple Backups `1.21-4.0.30` 为 `simplebackups backup start`（不是 `backup start`，该版本也无恢复命令） |
 | `backupCooldownSeconds` | `1800` | `0..86400` | 两次成功空闲备份之间的最小秒数；`0` 表示每次成功自动冻结都可执行；仅成功执行会重置冷却 |
 
 ## 命令
@@ -180,7 +180,10 @@ git push origin main --follow-tags   # 或推送修复分支并合并后打标�
 - **已由单元测试覆盖（31 项）**：保留 1.2.0 的 23 个控制器场景并新增 7 个空闲备份场景——默认关闭、冻结后执行/顺序/状态计数、冷却内跳过与精确到期边界、零冷却、空/null/空白命令跳过、命令异常不撤销冻结不计失败且下次冻结重试、冻结前保存与备份的顺序；另加 1 个 `BuildInfo` 与 Gradle 版本一致性守卫。活动/离开保护窗现在断言 `ACTIVE`，直到倒计时真正开始才进入 `COUNTDOWN`。
 - **已由远端 CI 与正式 Release 验证（2026-12-25）**：PR #4、合并后的 main、标签 `v1.2.1` 三次工作流均成功；Ubuntu 与 Windows 两条矩阵都执行了 `clean build --no-daemon`（含 31 项测试与 `verifyJar`）。正式 Release 的 3 个附件均上传成功且 GitHub API `releases/latest` 返回 `v1.2.1`。官方 Ubuntu 主 Jar 为 1,584,732 字节 / `56b481b7…e55b5a`；本机 Windows 重建为 1,584,735 字节 / `4143a5e3…ac7c781`，逐条目仅 `en_us.json` 的 CRLF/LF 长度差（233/228 字节），其余 11 个文件 CRC 全部一致；这不是行为或代码差异，校验时以所下载平台/Release 的 `.sha256` 为准。
 - **已在真实专用服务端冒烟（无客户端，2026-12-25）**：以 JDK 21 启动 NeoForge `21.1.268` Dedicated Server（`runServer`，真实事件链与世界），模组加载并初始化 `1.2.1`；空服经倒计时后自动冻结，日志出现真实服务端 `say` 标记，随后 `/stasis status` 返回 `AUTO_FROZEN, freezes=1, backups=1`；管理员外部 `/tick unfreeze` 被检测为外部解冻并清理所有权，随后第二次自动冻结 `freezes=2` 但仍在 3600 秒冷却内，`backups` 保持 `1`；RCON `stop` 优雅停服、保存全部维度、零失败计数。主进程退出码 0，端口无残留。
-- **仍需实机回归**：真实备份模组命令（本轮用原版 `say` 验证任意控制台命令派发，未安装第三方备份模组）、真实客户端登录后的自动恢复（T2/T4c）、真实存档故障/磁盘只读（T9）、真实玩家快速进出事件（T10）、完整冻结行为矩阵的客户端侧（T14）、损坏 TOML 启动（T6b 后半）、与 200+ 模组共存（T13）。单元测试通过伪主机与伪时钟驱动同一状态机；`runServer` 使用工程类路径，安装包完整性由 `verifyJar`/独立 ZIP 检查保证，两者都不等同于生产服全量验证。
+- **发布后补测——官方附件独立安装（2026-12-25 晚）**：把官方 Release 主 Jar `serverstasis-1.2.1.jar`（SHA-256 `56b481…e55b5a`）作为唯一模组放进用 NeoForge `21.1.268` installer 新建的独立专用服务端 `mods/`。真实 ModDiscoverer 发现该 Jar，日志 `Server Stasis 1.2.1 initialized.`，空服自动冻结并由备份钩子触发原版 `say` 标记；RCON status `AUTO_FROZEN, freezes=1, failures=0, backups=1`，stop 保存正常退出（exit0，0 ERROR/FATAL）。日志 `work/v121-standalone-runserver.log`。**T2/T4c 等真实客户端登录仍未测。**
+- **发布后补测——Simple Backups 真实创建、冷却与手动恢复**：使用 Modrinth `simple-backups` `1.21-4.0.30`（NeoForge、Apache-2.0，SHA-512 与发布页一致）。真实命令为 `/simplebackups backup start`；V1.2.1 自动冻结钩子触发后其日志 `Backup started...`→`Backup completed in 0.056s`，生成 414,780 字节 `world_2026-12-25_21-09-35.zip`（SHA-256 `18fa66…6159`，15条目 ZIP CRC 正常）；状态 `freezes=1, backups=1`，冷却内二次冻结仍仅一个归档。把原 `world` 移走后解压归档中的14个 world 文件到新目录，真实 NeoForge 成功 `Preparing level "world"`→`Done (3.084s)!`→优雅停服，0 ERROR。恢复是标准 ZIP 手动提取，不是该模组自动恢复；未验证其他备份模组。
+- **已知真实限制（发布后实测发现，未改动已发布 v1.2.1）**：① `performPrefixedCommand` 对未知/不完整命令只记控制台错误、不抛异常，控制器会误把调用视为成功（`backups` 增加并消耗冷却）；配置时须核对模组命令树，后续版本应先用 Brigadier 解析或捕获失败回执。② 将 `world/level.dat` 真实锁定后，原版预冻结保存连续10次重命名失败并报 `aborting, progress might be lost`，但 `saveEverything` 未向控制器反馈失败，模组仍正常冻结且 `failures=0`；锁释放后停服重新写盘成功。因此冻结不保证存档完整，真实磁盘健康与独立备份需自行监控。③ 损坏 TOML 启动时此环境 NeoForge 自动留档 `.bak` 并重建默认配置后启动，非控制器拦截。
+- **仍未做的实机回归**：真实客户端登录后的自动恢复（T2/T4c）、真实磁盘写满或硬件故障、真实玩家快速进出事件（T10）、完整冻结行为矩阵的客户端侧（T14）、与 200+ 模组共存及长期生产运行（T13）。单测通过伪主机/伪时钟驱动同一状态机；独立安装冒烟与单款备份模组实测也不等同于生产服全量验证。详细时间线、哈希、日志名与限制见 [TEST_PLAN.md](TEST_PLAN.md) 与 [CHANGELOG.md](CHANGELOG.md)。
 - 1.1.0 / 1.2.0 CHANGELOG 中列出的行为约定继续保留；1.2.1 仅新增可选备份与版本生成，不更改默认冻结策略。
 
 ## 项目结构
