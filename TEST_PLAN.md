@@ -5,9 +5,9 @@
 
 ---
 
-## 1.2.2 修复补丁验证快照（2026-12-26，本机验证候选）
+## 1.2.2 修复补丁验证快照（2026-12-26，已正式发布为 GitHub Latest）
 
-> 范围：针对 2026-12-25 晚 V1.2.1 发布后实测发现的两项限制——错误/拒绝命令被误计为备份成功，以及原版保存错误可能被 `saveEverything` 布尔吞掉。V1.2.2 不新增配置键，不改变默认冻结策略。**本快照记录本机源码/测试/真实回归；远端 PR、CI、tag 与 Release 证据在发布后补记。** 历史 V1.2.1、1.2.0 证据保留在下方。
+> 范围：针对 2026-12-25 晚 V1.2.1 发布后实测发现的两项限制——错误/拒绝命令被误计为备份成功，以及原版保存错误可能被 `saveEverything` 布尔吞掉。V1.2.2 不新增配置键，不改变默认冻结策略。**本快照记录本机源码/测试/真实回归，并已补入远端 PR、CI、tag、官方 Release 附件与线上主页验收；已正式发布为 GitHub Latest。** 历史 V1.2.1、1.2.0 证据保留在下方。
 
 ### 设计变更与验收标准
 
@@ -24,12 +24,25 @@
 | 控制器单元测试（新增3） | `gradlew.bat test`；JUnit Jupiter 5.11.4；伪时钟/伪主机 | **33 / 33 PASSED**：拒绝命令不计成功不耗冷却、下一冻结成功可执行；probe 返回问题仍保存且 `saveWarnings=1`；probe 抛异常仍保存且 `saveWarnings=1`；保存 false/throw 断言 `saveWarnings=1` |
 | 生成版本守卫 | `BuildInfoTest`；Gradle `serverstasis.expectedVersion` | **1 / 1 PASSED**：生成 `BuildInfo.VERSION=1.2.2` 与 project.version 一致 |
 | 无缓存清洁编译与门禁 | `gradlew.bat clean check --no-daemon --offline --console=plain --init-script <本机镜像>`；Windows/JDK21/Gradle8.14.3/NeoForge21.1.268 | 初检 **BUILD SUCCESSFUL**（13s）；`generateBuildInfo`/`generateModMetadata`/compile/test/verifyJar 通过，无编译错误/警告 |
-| 可重现双轮清洁构建 | 连续两轮 `clean build --no-daemon --offline --no-build-cache --rerun-tasks`；再次运行全部测试、verifyJar、jar、sourcesJar | **两轮均 BUILD SUCCESSFUL**（均 exit0）；每轮34项测试全部通过，主 Jar均1,587,028字节、SHA-256均为 `4ebf66d68572d4ac6fa4e2e78eb2dad96af58471f429b25ee5f96c9b2d5a8020`；源码Jar1,579,973字节与校验和生成。`v122-repro-build1.log`、`v122-repro-build2.log`。官方 Linux/Win CI哈希以发布后补记与Release `.sha256`为准 |
+| 可重现双轮清洁构建 | 连续两轮 `clean build --no-daemon --offline --no-build-cache --rerun-tasks`；再次运行全部测试、verifyJar、jar、sourcesJar | **两轮均 BUILD SUCCESSFUL**（均 exit0）；每轮34项测试全部通过，本机Windows主 Jar均1,587,028字节、SHA-256均为 `4ebf66d68572d4ac6fa4e2e78eb2dad96af58471f429b25ee5f96c9b2d5a8020`；源码Jar1,579,973字节与校验和生成。`v122-repro-build1.log`、`v122-repro-build2.log`。官方 Ubuntu CI 主 Jar 较小3字节见下，差异仅文本换行 |
 | 真实错误命令回归 | 独立 NeoForge21.1.268 安装 `work/standalone-server-v122-regression`，mods 放本机V1.2.2 Jar + Simple Backups `1.21-4.0.30`；配置错误 `backupCommand="backup start"`、`saveBeforeFreeze=false`、delay3/grace0/interval5/debugtrue、cooldown3600 | 08:37:56 冻结后原版输出 `Unknown or incomplete command ... backup start<--[HERE]`；V1.2.2 立即 WARN `Idle backup command 'backup start' was rejected by Minecraft; ... Total backups unchanged=0; cooldown not started.`；08:38:02 RCON status `AUTO_FROZEN, freezes=1, failures=0, backups=0, saveWarnings=0`；无任何归档。**错误命令误计成功已修复** |
 | 真实正确命令/冷却回归 | 保持服务器运行，将配置热改为 `simplebackups backup start`（真实命令由 `/help simplebackups` 确认）；RCON `tick unfreeze` 触发第二、第三次冻结 | 08:38:11 `World frozen. Total freezes=2.` 后 V1.2.2 `accepted by Minecraft. Total backups=1; cooldown started.`；SimpleBackups `Backup started...`、`Backup completed in 0.060s (387.0 KB / 387.0 KB)`，归档396,362字节；08:38:16 status `freezes=2, backups=1`。08:38:32 第三冻结 status `freezes=3, failures=0, backups=1, saveWarnings=0`，`simplebackups/world/` 仍仅1归档 `world_2026-12-26_08-38-11.zip`。证明拒绝未消耗冷却、正确命令正常备份、成功后冷却生效。RCON stop 后任务 exit0 |
 | 真实锁文件保存风险回归 | 同 V1.2.2 回归实例重启，但重置配置 delay12/grace0/interval5/debugtrue/`saveBeforeFreeze=true`/`backupOnFreeze=false`；08:38:59.013–08:39:54.053 外部进程以 `FileShare.Read` 锁 `world/level.dat` | 08:39:15 V1.2.2 在调用原版保存前即 WARN：`Pre-freeze save readiness warning: level.dat write probe failed (FileSystemException: ...另一个程序正在使用此文件，进程无法访问...). Save may fail or be incomplete; continuing to freeze. Check disk health, permissions and backups. saveWarnings=1.`。随后原版按预期重复报重命名失败并 `aborting, progress might be lost`，仍进入 `World frozen`。08:39:27/08:39:57 RCON status 均为 `AUTO_FROZEN, frozen=true, ownsFreeze=true, freezes=1, failures=0, backups=0, saveWarnings=1`；探针 `.serverstasis-save-probe-*` 残留0；锁释放后 stop 于08:39:57 记录 `Stopping. Freezes=1, failures=0, backups=0, saveWarnings=1.` 并正常保存退出。**新增风险提示在真实 I/O 错误上可见且不阻断冻结** |
 
 > 原始本机日志（未提交）：`work/v122-check-initial.log`、`work/v122-regression-rejected-then-accepted.log`、`work/v122-rcon-after-reject.log`、`work/v122-rcon-second-freeze.log`、`work/v122-rcon-third-freeze-stop.log`、`work/v122-save-probe-locked.log`、`work/v122-rcon-save-warning*.log`、`work/v122-lock-held.txt`。两轮真实回归服务器均优雅退出，端口无残留。
+
+### 1.2.2 远端 CI、Release 与线上验收（2026-12-26）
+
+| 检查 | 运行/对象 | 结果 |
+|---|---|---|
+| PR 双平台构建 | PR #7 head `60a1ab4`；[Build 51872881516](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51872881516) | completed/success：Ubuntu、Windows 均通过；含34测试、verifyJar |
+| PR 站点校验 | [Deploy website 51872881426](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51872881426) | completed/success：Validate multilingual site 通过；部署 job 正确 skipped |
+| 合并后 main 构建 | `ec61636`；[Build 51873039631](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51873039631) | completed/success：Ubuntu、Windows 通过 |
+| 合并后 Pages 部署 | [Deploy website 51873039623](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51873039623) | completed/success：Validate 与 Publish to GitHub Pages 均成功 |
+| 标签构建与发布 | annotated tag `37b9fe2d3d0a837b5129f3286b4d7a9b9f56dda7` → `ec61636`；[Build 51873211734](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51873211734) | completed/success：Ubuntu、Windows、Publish tagged release 三 job 均成功；Release v1.2.2 于 2026-12-26 00:50:12 UTC 发布，非 draft/非 prerelease；API `releases/latest=v1.2.2` |
+| 官方附件独立校验 | 下载至 `work/release-v1.2.2-assets` 后校验 SHA-256、API digest、ZIP CRC、metadata | **通过**：主 Jar 1,587,025字节 / SHA-256 `e537209d150694fd26bf171380f120fd092680d0391687abaf104b2af27f5c40`；源码 Jar 1,579,892字节 / `2341e7b1fb0ad40473b29025406627ee74410ef4a07497eb4cafa59b30d69785`；`.sha256` 文件与主 Jar 实测一致；ZIP 20条目无损坏，`version="1.2.2"`、`environment="SERVER"`、BuildInfo/类/logo/语言齐全 |
+| 跨平台差异 | 官方 Ubuntu Jar 与本机 Windows 重建 Jar 逐条目 | 12文件中11个大小/CRC相同；仅 `assets/serverstasis/lang/en_us.json` CRLF 233字节 vs LF 228字节，导致整包长度差3及哈希不同；各自语义一致且本平台可重现。官方校验以 Release `.sha256` 为准 |
+| 线上六语言页面 | HTTP GET六个路由，并与本地生成页换行归一比较；真实 Edge 打开线上中文页检查 | 六语全部 HTTP200、内容与本地一致；页面显示 `v1.2.2`、34/34、最新版卡/下载/校验/说明链接指向 v1.2.2；旧 v1.2.0/v1.2.1 文案无残留；真实浏览器 JS/图片正常、零运行时错误/第三方资源。完整线上实测详情见发布后文档提交 |
 
 ### 1.2.2 边界与未验证
 
@@ -39,7 +52,7 @@
 
 ---
 
-## 1.2.1 验证快照（2026-12-25，已正式发布为 GitHub Latest）
+## 1.2.1 验证快照（2026-12-25，历史；现为上一版本）
 
 > 范围：在 `release/v1.2.1`（从 `main` ccaa01a 出发）上叠加空闲备份、`BuildInfo` 生成与活动保护窗状态修正。先完成本地证据，再推送分支 PR #4 → 双平台 CI → 合并 `1faad32` → annotated tag `v1.2.1` → 标签驱动 Release；以下区分「本机 Windows 实际执行」「远端 Linux/Windows CI 实际执行」「官方 Release 附件独立下载校验」，历史 1.2.0 证据保留在本节之后。
 

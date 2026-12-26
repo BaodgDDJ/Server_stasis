@@ -1,13 +1,13 @@
 # Server Stasis 更新日志
 
-本文件记录 Server Stasis 的版本进展：GitHub 当前 Latest 为 1.2.1（2026-12-25 正式发布）；下方保留 1.2.0、1.1.0「Stability Edition」及更早的审查与发布历史。
+本文件记录 Server Stasis 的版本进展：GitHub 当前 Latest 为 1.2.2（2026-12-26 正式发布）；下方保留 1.2.1、1.2.0、1.1.0「Stability Edition」及更早的审查与发布历史。
 上游基线：Server Stasis 1.0.0（作者 Hrodebert81，MIT 许可）。
 
 ---
 
-## 2026-12-26 · 1.2.2：命令确认与保存风险提示（本机验证候选，待发布）
+## 2026-12-26 · 1.2.2：命令确认与保存风险提示（GitHub Latest）
 
-**状态：本机源码、真实回归与构建验证完成；待 PR/CI/标签发布。** 这是直接承接发布后专项实测发现的修复补丁：不新增配置项、不改变既有默认值，只修正空闲备份“假成功”并让预冻结保存风险更可见。对已发布 v1.2.1 的二进制不做事后替换。
+**状态：已于 2026-12-26 00:50:12 UTC 正式发布为 GitHub Latest。** PR #7 双平台 Build 与站点校验成功后合并为 `main` `ec61636`，annotated tag `v1.2.2` 触发标签工作流 Ubuntu/Windows/Release 三 job 成功；官方 Release 附件已独立下载校验，线上六语言主页与文档同步。这是直接承接发布后专项实测发现的修复补丁：不新增配置项、不改变既有默认值，只修正空闲备份“假成功”并让预冻结保存风险更可见。对已发布 v1.2.1 的二进制不做事后替换。
 
 ### 修复一：空闲备份只把 Minecraft 确认接受的命令计为成功
 
@@ -26,8 +26,9 @@
 
 - 单元测试由31增至 **34**（`StasisControllerTest` 33 + `BuildInfoTest` 1）：新增拒绝命令不计备份且不启动冷却、之后被接受可正常备份；保存目标探测返回问题与探测抛异常时均不阻断冻结/仍尝试保存且 `saveWarnings=1`；原有保存返回 false/抛异常现在也断言 `saveWarnings=1`。首轮 `clean check --no-daemon --offline` 通过；随后连续两轮 `clean build --no-daemon --offline --no-build-cache --rerun-tasks` 均成功，两轮全部34项测试通过，主 Jar 大小1,587,028字节、SHA-256均为 `4ebf66d68572d4ac6fa4e2e78eb2dad96af58471f429b25ee5f96c9b2d5a8020`，源码 Jar 1,579,973字节与校验和同时生成。
 - 真实专用服务端（独立 NeoForge 21.1.268 安装，JDK 21，V1.2.2 本机构建 + Simple Backups 4.0.30）：错误命令08:37:56被回调拒绝，status `backups=0/saveWarnings=0`；热改为正确命令后08:38:11第二次冻结被接受，SimpleBackups完成0.060s并生成396,362字节归档，status `freezes=2, backups=1`；第三次冻结08:38:32在冷却内保持 `freezes=3, backups=1`，归档仍仅1份。正确命令归档与恢复能力已由 V1.2.1 同日实测，本轮 V1.2.2 无存储格式变更。
-- 本机 Windows 可重现产物：两轮均1,587,028字节，SHA-256 `4ebf66d68572d4ac6fa4e2e78eb2dad96af58471f429b25ee5f96c9b2d5a8020`（官方 Release CI 哈希在发布后补记；与 V1.2.1 类似，Windows/Linux 的纯文本资源换行可能使整包哈希不同，以官方附件 `.sha256` 为准）。
+- 本机 Windows 可重现产物：两轮均1,587,028字节，SHA-256 `4ebf66d68572d4ac6fa4e2e78eb2dad96af58471f429b25ee5f96c9b2d5a8020`。官方 Release CI（Ubuntu）主 Jar 为1,587,025字节、SHA-256 `e537209d150694fd26bf171380f120fd092680d0391687abaf104b2af27f5c40`；源码 Jar 1,579,892字节、SHA-256 `2341e7b1fb0ad40473b29025406627ee74410ef4a07497eb4cafa59b30d69785`。官方 `.sha256` 与下载主 Jar 实测一致、API digest 一致；ZIP CRC 无损坏、20条目齐全，`version="1.2.2"` / `SERVER`。逐条目比较本机与官方：仅 `en_us.json` CRLF/LF（233/228字节）不同，其余11文件大小/CRC相同。
 - 原始本机日志（未提交）：`work/v122-check-initial.log`、`work/v122-regression-rejected-then-accepted.log`、`work/v122-save-probe-locked.log`、`work/v122-rcon-*.log`、`work/v122-lock-held.txt`。本轮未派生任何新子代理。
+- **远端发布验收（2026-12-26）**：PR #7 head `60a1ab4` 的 Build [51872881516](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51872881516) Ubuntu/Windows 成功，Deploy website [51872881426](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51872881426) 校验成功；合并 `ec61636` 的 main Build [51873039631](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51873039631) 与 Deploy website [51873039623](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51873039623) 均成功；annotated tag `37b9fe2d3d0a837b5129f3286b4d7a9b9f56dda7` → `ec61636` 的 [Build 51873211734](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51873211734) 三 job 成功。[Release v1.2.2](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.2) 非 draft/非 prerelease，API `releases/latest` 为 `v1.2.2`；官方3附件（主Jar、源码Jar、`.sha256`）均 uploaded，已独立下载核验（产物见 `work/release-v1.2.2-assets`，未提交）。V1.2.1 成为上一版本保留 Release 供回退。
 
 ### 边界与兼容
 
@@ -37,7 +38,7 @@
 
 ---
 
-## 2026-12-25 · 1.2.1：可选空闲备份与版本单一来源（GitHub Latest）
+## 2026-12-25 · 1.2.1：可选空闲备份与版本单一来源（上一版本）
 
 **状态：已于 2026-12-25 正式发布为 GitHub Latest。** 开源改动经 PR #4（Ubuntu + Windows CI 全绿）合并为 `main` `1faad32`；annotated tag `v1.2.1` → `1faad32` 触发 Release 工作流全部成功（Build ubuntu/windows、Publish tagged release）。本地证据：`clean build` 两次无缓存重建一致、31 / 31 测试、`verifyJar`、真实 NeoForge 21.1.268 Dedicated Server 的空闲备份派发/冷却/优雅停服均通过；随后又独立下载官方 Release 附件核对哈希、元数据与内容。主 README、测试计划、六语言主页与线上 Pages 已同步，第三方异步备份、真实客户端与磁盘故障仍明确留待实测。
 

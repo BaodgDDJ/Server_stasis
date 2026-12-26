@@ -20,8 +20,8 @@ Server Stasis 基于 Hrodebert81 的 Server Stasis 1.0.0（MIT License）。1.2.
 
 | 版本 | 定位 | 运行 / 构建基线 | 维护位置与下载 |
 |---|---|---|---|
-| **V1.2.2**（本机验证候选，待 PR/CI/发布） | 修复补丁：命令回调确认备份是否被接受；预冻结保存目标可写性探测与 `saveWarnings` 告警。不含新配置键，默认行为兼容；34 项测试、真实 Simple Backups/锁文件回归通过 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | 合并与标签发布完成后更新为 GitHub Release；本机构建 `build/libs/serverstasis-1.2.2.jar` |
-| **V1.2.1**（当前 GitHub Latest，推荐升级到 V1.2.2） | 首个空闲备份版本：可选冻结后命令、版本单一来源；31 项测试。发布后实测发现错命令误计成功与原版保存错误可能被吞，已由 V1.2.2 修复/缓解 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | [Release v1.2.1](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.1) |
+| **V1.2.2**（Latest，推荐所有 V1.2.x 用户升级） | 可靠性修复补丁：命令回调确认备份是否被接受；预冻结保存目标可写性探测与 `saveWarnings` 告警。不含新配置键，默认行为兼容；34 项测试、真实 Simple Backups/锁文件回归、双平台 CI 与 Release 验证通过 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | [`main`](https://github.com/BaodgDDJ/Server_stasis/tree/main) · [Release v1.2.2](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.2) |
+| **V1.2.1**（上一版本，供回退） | 首个空闲备份版本：可选冻结后命令、版本单一来源；31 项测试。发布后实测发现错命令误计成功与原版保存错误可能被吞，已由 V1.2.2 修复/缓解 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | [Release v1.2.1](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.1) |
 | **V1.2.0**（更早稳定版，供回退） | 已验证的 1.2.0 基线：完整资源、23 个单测、双平台 CI 与真实专用服务端冒烟 | 构建基线 NeoForge `21.1.268`；Minecraft `[1.21.1,1.22)`；NeoForge `[21.1.0,)`；JDK 21 | [Release v1.2.0](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.0) |
 | **V1.1.0 — Stability Edition**（维护线） | 为希望保持在 V1.1.0 保守基线、同时获得稳定性修订与质量门禁的服主维护 | 构建基线 NeoForge `21.1.194`；Minecraft `[1.21.1]`；NeoForge `[21.1.0,)`；JDK 21 | [`release/1.1.0`](https://github.com/BaodgDDJ/Server_stasis/tree/release/1.1.0) · [Release v1.1.0](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.1.0) |
 
@@ -31,7 +31,8 @@ Server Stasis 基于 Hrodebert81 的 Server Stasis 1.0.0（MIT License）。1.2.
 - **`release/1.1.0`** 保留六轮 Stability Edition 修订与 V1.1.0 的 NeoForge `21.1.194` / Minecraft `1.21.1` 基线，只回移稳定性、兼容性、安全性、测试和构建修复。V1.1.0 的 GitHub Release 明确标记为**非 Latest**，不会取代 V1.2 主线。
 - 每个 Release 均附 `serverstasis-<version>.jar`、`serverstasis-<version>-sources.jar`、`serverstasis-<version>.jar.sha256`；运行只安装主 Jar。下载后请用校验文件验证完整性，并为所选基线备份世界与模组列表。
 - **V1.2.1 已于 2026-12-25 正式发布**：[PR #4](https://github.com/BaodgDDJ/Server_stasis/pull/4) 经 Ubuntu + Windows CI 全绿后合并到 `main`（`1faad32`），annotated tag `v1.2.1` 触发 Release 工作流成功（[tag run](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51770721164)）。GitHub API 的 Latest 为 `v1.2.1`；[线上多语言主页](https://baodgddj.github.io/Server_stasis/) 同步展示 V1.2.1。官方 Release 产物由 Ubuntu CI 构建：主 Jar **1,584,732 字节**，SHA-256 `56b481b7560b587800a8a737f9bad4f61e50434d8bb3886e0c1bf56be6e55b5a`，与 Release 附件 `.sha256` 一致。
-- **V1.2.2 当前状态**：本机源码、34项测试、真实服务端与备份/锁文件回归完成；**待提交 PR、双平台 CI、合并与标签发布**。因此 GitHub Latest、官方 Release 与线上主页此刻仍介绍 V1.2.1；只有正式发布后才会更新对应官方哈希与线上页面。
+- **V1.2.2 已于 2026-12-26 正式发布为 GitHub Latest**：[PR #7](https://github.com/BaodgDDJ/Server_stasis/pull/7) 的 [Build 51872881516](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51872881516) 与 [Deploy website 51872881426](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51872881426) 均成功；合并 `main` `ec61636` 的 [Build 51873039631](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51873039631) 与 [Deploy website 51873039623](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51873039623) 成功。annotated tag `v1.2.2`（对象 `37b9fe2d3d0a837b5129f3286b4d7a9b9f56dda7` → `ec61636`）的 [Build 51873211734](https://github.com/BaodgDDJ/Server_stasis/actions/runs/51873211734) 三 job 全成功，[Release v1.2.2](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.2) 于 2026-12-26 00:50:12 UTC 发布；API `releases/latest` 返回 `v1.2.2`，线上主页同步更新。
+- **V1.2.2 官方附件校验**：Ubuntu CI 主 Jar **1,587,025 字节**、SHA-256 `e537209d150694fd26bf171380f120fd092680d0391687abaf104b2af27f5c40`；源码 Jar 1,579,892 字节、SHA-256 `2341e7b1fb0ad40473b29025406627ee74410ef4a07497eb4cafa59b30d69785`。已独立下载 Release 附件：`.sha256` 与主 Jar 实测一致、API digest 一致、ZIP CRC 无损坏、20 条目（12文件+目录）齐全，`version="1.2.2"`、`environment="SERVER"`。本机 Windows 两轮重建为 1,587,028 字节 / `4ebf66d6…a8020`；逐条目与官方仅纯文本 `en_us.json` 的 CRLF/LF 长度差（233/228字节），其余11文件大小/CRC相同；对外校验以官方 Release `.sha256` 为准。
 - **为何本机 Windows Jar 的哈希不同**：本机重建的主 Jar 为 1,584,735 字节、哈希 `4143a5e3…ac7c781`。逐条目比较后，唯一差异是 `assets/serverstasis/lang/en_us.json` 在 Windows 工作副本按 CRLF 展开（233 字节），Linux CI 为 LF（228 字节）；其余 11 个文件的解压大小与 CRC 完全相同，两个产物均通过 `verifyJar` 与独立 ZIP 校验。对外分发/校验请以官方 Release 的附件及 `.sha256` 为准；同一 OS 内重复清洁构建哈希稳定。
 
 ## v1.2.2 修复了什么
@@ -69,7 +70,7 @@ Server Stasis 基于 Hrodebert81 的 Server Stasis 1.0.0（MIT License）。1.2.
 
 ## 安装
 
-1. V1.2.2 发布前使用本机构建产物 `build/libs/serverstasis-1.2.2.jar`；发布后从 GitHub Release v1.2.2 下载 `serverstasis-1.2.2.jar` 并用同一 Release 的 `.sha256` 校验。
+1. 从 [GitHub Release v1.2.2](https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.2) 下载 `serverstasis-1.2.2.jar`，并用同一 Release 的 `.sha256` 校验（本机构建产物也位于 `build/libs/`）。
 2. 将 Jar 放入服务端 `mods/` 目录。
 3. 确认服务端使用 Java 21 与兼容的 NeoForge 21.1.x，然后正常启动。
 4. 首次启动会生成 `config/serverstasis-common.toml`。
@@ -182,12 +183,13 @@ git tag -a v1.2.2 -m "Server Stasis 1.2.2"
 git push origin main --follow-tags   # 或推送修复分支并合并后打标签
 ```
 
-标签名必须为 `v<mod_version>`，例如 `v1.2.2`。V1.2.1 的发布流程已于 2026-12-25 成功完成；V1.2.2 当前已完成本机验证，待 PR、合并与 annotated tag 发布。
+标签名必须为 `v<mod_version>`，例如 `v1.2.2`。V1.2.2 已按此流程推送 annotated tag 并成功发布；官方附件由 Ubuntu 标签运行构建并已独立校验。
 
 ## 测试范围与已知边界
 
 - **已由单元测试覆盖（V1.2.2：34 项 = `StasisControllerTest` 33 + `BuildInfoTest` 1）**：在 V1.2.1 的31项基础上新增3项——回调拒绝备份命令不计备份、不递增 failures、不启动冷却，且之后被接受时可在冷却窗口内正常备份；`probeSaveTargets` 返回问题或抛异常均不阻断冻结且仍尝试实际保存、`saveWarnings=1`。原保存返回 false/抛异常测试也断言 `saveWarnings=1`；既有31项继续通过。
 - **V1.2.2 真实回归（2026-12-26，独立 NeoForge 21.1.268，Simple Backups 4.0.30）**：本机 V1.2.2 Jar 08:37:56 执行错误 `backup start`，日志 WARN `rejected by Minecraft`，RCON status `AUTO_FROZEN, freezes=1, failures=0, backups=0, saveWarnings=0`，归档0份；热改正确 `simplebackups backup start` 后08:38:11第二次冻结被接受并启动冷却，SimpleBackups `Backup completed in 0.060s`，生成396,362字节归档，status `freezes=2, backups=1`；08:38:32第三次冻结在冷却内仍 `freezes=3, backups=1`，归档仍仅1份。真实锁定 `world/level.dat` 时08:39:15提前 WARN `level.dat write probe failed (FileSystemException...)`，原版随后仍报保存重命名失败，控制器照常冻结，status `freezes=1, failures=0, backups=0, saveWarnings=1`，探针临时文件0残留；锁释放后 stop 正常退出。日志 `work/v122-*.log`。V1.2.2 的最终 CI/Release 证据在发布后补记。
+- **V1.2.2 远端验收（2026-12-26）**：PR #7 双平台 Build 与站点校验成功、merge `ec61636` main Build/Deploy Pages 成功、tag `v1.2.2` Build 三 job 成功。官方主 Jar 1,587,025 字节 / `e537209d…f5c40`，`.sha256` 内容与其一致；源码 Jar `2341e7b1…69785`。六语言页面线上 HTTP 200，内容与本地生成页一致；真实浏览器打开线上页确认 `v1.2.2`、34/34、所有下载/校验/说明链接指向 v1.2.2 且无旧版残留。
 - **已由远端 CI 与正式 Release 验证（2026-12-25）**：PR #4、合并后的 main、标签 `v1.2.1` 三次工作流均成功；Ubuntu 与 Windows 两条矩阵都执行了 `clean build --no-daemon`（含 31 项测试与 `verifyJar`）。正式 Release 的 3 个附件均上传成功且 GitHub API `releases/latest` 返回 `v1.2.1`。官方 Ubuntu 主 Jar 为 1,584,732 字节 / `56b481b7…e55b5a`；本机 Windows 重建为 1,584,735 字节 / `4143a5e3…ac7c781`，逐条目仅 `en_us.json` 的 CRLF/LF 长度差（233/228 字节），其余 11 个文件 CRC 全部一致；这不是行为或代码差异，校验时以所下载平台/Release 的 `.sha256` 为准。
 - **已在真实专用服务端冒烟（无客户端，2026-12-25）**：以 JDK 21 启动 NeoForge `21.1.268` Dedicated Server（`runServer`，真实事件链与世界），模组加载并初始化 `1.2.1`；空服经倒计时后自动冻结，日志出现真实服务端 `say` 标记，随后 `/stasis status` 返回 `AUTO_FROZEN, freezes=1, backups=1`；管理员外部 `/tick unfreeze` 被检测为外部解冻并清理所有权，随后第二次自动冻结 `freezes=2` 但仍在 3600 秒冷却内，`backups` 保持 `1`；RCON `stop` 优雅停服、保存全部维度、零失败计数。主进程退出码 0，端口无残留。
 - **发布后补测——官方附件独立安装（2026-12-25 晚）**：把官方 Release 主 Jar `serverstasis-1.2.1.jar`（SHA-256 `56b481…e55b5a`）作为唯一模组放进用 NeoForge `21.1.268` installer 新建的独立专用服务端 `mods/`。真实 ModDiscoverer 发现该 Jar，日志 `Server Stasis 1.2.1 initialized.`，空服自动冻结并由备份钩子触发原版 `say` 标记；RCON status `AUTO_FROZEN, freezes=1, failures=0, backups=1`，stop 保存正常退出（exit0，0 ERROR/FATAL）。日志 `work/v121-standalone-runserver.log`。**T2/T4c 等真实客户端登录仍未测。**
