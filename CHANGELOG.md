@@ -5,6 +5,38 @@
 
 ---
 
+## 2026-12-26 · 1.2.2：命令确认与保存风险提示（本机验证候选，待发布）
+
+**状态：本机源码、真实回归与构建验证完成；待 PR/CI/标签发布。** 这是直接承接发布后专项实测发现的修复补丁：不新增配置项、不改变既有默认值，只修正空闲备份“假成功”并让预冻结保存风险更可见。对已发布 v1.2.1 的二进制不做事后替换。
+
+### 修复一：空闲备份只把 Minecraft 确认接受的命令计为成功
+
+- `StasisHost.runConsoleCommand(String)` 由 `void` 改为返回 `boolean`；生产适配器不再仅凭 `performPrefixedCommand` 未抛异常判断。它把 `CommandResultCallback` 通过 `CommandSourceStack.withCallback` 绑定到该次执行，回调 `onResult(success, result)` 的 `success` 决定是否接受。未知/不完整命令、语法错误或被拒绝执行会得到 `false`。
+- `StasisController.runIdleBackup`：只有 `true` 才递增 `backups`、更新 `lastBackup`（启动冷却）并记录 `accepted by Minecraft`。`false` 记录明确 WARN（`rejected by Minecraft`，`Total backups unchanged`，`cooldown not started`），不解冻、不增加 failures、不在同一冻结期反复重试；下一次冻结可重新尝试。`RuntimeException` 仍是非致命警告。
+- 实测：V1.2.2 + Simple Backups 4.0.30 中配置错误的 `backup start`，日志清楚记录 `rejected by Minecraft`，`/stasis status` 为 `freezes=1, backups=0, failures=0, saveWarnings=0`，无归档；把运行中配置改为真实 `simplebackups backup start` 后，下一次冻结立即被接受并触发 SimpleBackups 完成归档，证明拒绝没有错误消耗 3600 秒冷却。
+
+### 修复二：预冻结保存前探测关键目标，用 saveWarnings 显式告警
+
+- `StasisHost` 新增 `probeSaveTargets()`：返回 `null` 表示基础可写性探测通过，否则返回简短诊断。生产适配器在服务器世界目录创建一个 `.serverstasis-save-probe-*.tmp` 并实际写 1 字节后尽量清理；再用只读别名外的 `FileChannel.open(path, WRITE)` 不截断地探测 `level.dat` 与已存在的 `level.dat_old` 的共享锁/只读权限。探测不改动存档内容；单个探测临时文件清理失败不会阻断冻结。
+- `freezeWorld` 在 `saveBeforeFreeze=true` 时先探测：若返回诊断或探测抛异常，立即 WARN 并递增 `saveWarnings`，说明“Save may fail or be incomplete; continuing to freeze. Check disk health, permissions and backups.”；随后仍会尝试正常保存。原 `saveEverything()` 返回 false 或抛 RuntimeException 时保留非阻断行为，同时递增 `saveWarnings`，告警明确“不保证本次保存可作为备份”。
+- `/stasis status` 新增 `saveWarnings=<n>`；停止日志也输出。它只统计风险告警次数，不并入 `failures`（冻结/接管状态机仍可正常）；探测通过也**不代表**保存一定完整——它是补足原版 `saveEverything` 对部分 I/O 错误返回 true 的提前可见性，不是事务或备份替代。
+- 实测锁定 `world/level.dat`：08:39:15 V1.2.2 在进入原版保存前即输出 `Pre-freeze save readiness warning: level.dat write probe failed (FileSystemException: ...另一个程序正在使用此文件...) ... saveWarnings=1`。随后原版仍报重命名失败/aborting，模组照常冻结；RCON status 为 `AUTO_FROZEN, freezes=1, failures=0, backups=0, saveWarnings=1`，探针临时文件0残留；锁释放后停服写盘退出码0。`Stopping` 日志带 `saveWarnings=1`。
+
+### 验证（2026-12-26 上午）
+
+- 单元测试由31增至 **34**（`StasisControllerTest` 33 + `BuildInfoTest` 1）：新增拒绝命令不计备份且不启动冷却、之后被接受可正常备份；保存目标探测返回问题与探测抛异常时均不阻断冻结/仍尝试保存且 `saveWarnings=1`；原有保存返回 false/抛异常现在也断言 `saveWarnings=1`。首轮 `clean check --no-daemon --offline` 通过；随后连续两轮 `clean build --no-daemon --offline --no-build-cache --rerun-tasks` 均成功，两轮全部34项测试通过，主 Jar 大小1,587,028字节、SHA-256均为 `4ebf66d68572d4ac6fa4e2e78eb2dad96af58471f429b25ee5f96c9b2d5a8020`，源码 Jar 1,579,973字节与校验和同时生成。
+- 真实专用服务端（独立 NeoForge 21.1.268 安装，JDK 21，V1.2.2 本机构建 + Simple Backups 4.0.30）：错误命令08:37:56被回调拒绝，status `backups=0/saveWarnings=0`；热改为正确命令后08:38:11第二次冻结被接受，SimpleBackups完成0.060s并生成396,362字节归档，status `freezes=2, backups=1`；第三次冻结08:38:32在冷却内保持 `freezes=3, backups=1`，归档仍仅1份。正确命令归档与恢复能力已由 V1.2.1 同日实测，本轮 V1.2.2 无存储格式变更。
+- 本机 Windows 可重现产物：两轮均1,587,028字节，SHA-256 `4ebf66d68572d4ac6fa4e2e78eb2dad96af58471f429b25ee5f96c9b2d5a8020`（官方 Release CI 哈希在发布后补记；与 V1.2.1 类似，Windows/Linux 的纯文本资源换行可能使整包哈希不同，以官方附件 `.sha256` 为准）。
+- 原始本机日志（未提交）：`work/v122-check-initial.log`、`work/v122-regression-rejected-then-accepted.log`、`work/v122-save-probe-locked.log`、`work/v122-rcon-*.log`、`work/v122-lock-held.txt`。本轮未派生任何新子代理。
+
+### 边界与兼容
+
+- 配置键、默认值、COMMON 配置格式、`/stasis` 命令、`ACTIVE/COUNTDOWN/AUTO_FROZEN` 等状态枚举不变；旧 `serverstasis-common.toml` 可直接沿用。`/stasis status` 仅追加 `saveWarnings` 字段，既有字段语义保留。
+- `backups` 现在表示 Minecraft 命令回调确认接受的次数，仍不是第三方异步备份完成回执；`saveWarnings` 是保存目标探测/保存 API 的风险提示，不保证未告警时磁盘/文件系统在未来不会出错，也不是存档校验器。真实客户端/多玩家、真实磁盘写满或硬件损坏、200+ 模组长期运行仍待实测。
+- 升级建议：V1.2.1 用户应升级到 V1.2.2；V1.1.0 维护线与 V1.2.0 旧 Release 仍保留供回退。首次配置备份命令请核对具体模组版本；Simple Backups 4.0.30 的实测命令是 `simplebackups backup start`。
+
+---
+
 ## 2026-12-25 · 1.2.1：可选空闲备份与版本单一来源（GitHub Latest）
 
 **状态：已于 2026-12-25 正式发布为 GitHub Latest。** 开源改动经 PR #4（Ubuntu + Windows CI 全绿）合并为 `main` `1faad32`；annotated tag `v1.2.1` → `1faad32` 触发 Release 工作流全部成功（Build ubuntu/windows、Publish tagged release）。本地证据：`clean build` 两次无缓存重建一致、31 / 31 测试、`verifyJar`、真实 NeoForge 21.1.268 Dedicated Server 的空闲备份派发/冷却/优雅停服均通过；随后又独立下载官方 Release 附件核对哈希、元数据与内容。主 README、测试计划、六语言主页与线上 Pages 已同步，第三方异步备份、真实客户端与磁盘故障仍明确留待实测。

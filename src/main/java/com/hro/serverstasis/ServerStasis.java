@@ -21,7 +21,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
 /**
- * Server Stasis 1.2.1
+ * Server Stasis 1.2.2
  *
  * Based on Server Stasis 1.0.0 by Hrodebert81.
  * Distributed under the MIT License.

@@ -1,16 +1,25 @@
 package com.hro.serverstasis;
 
+import net.minecraft.commands.CommandResultCallback;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * Server Stasis 1.2.1
+ * Server Stasis 1.2.2
  *
  * Round 3 review fixes applied:
  *  A. player activity grace window (lastPlayerActivity)
@@ -59,6 +68,14 @@ import java.util.function.Supplier;
  *     backup failures are logged and never undo the freeze or block retries.
  *  X. activity/leave guards now report ACTIVE until a countdown actually
  *     starts, instead of exposing a misleading COUNTDOWN state.
+ *
+ * Version 1.2.2 (post-release verification fixes):
+ *  Y. command acceptance now comes from Minecraft's CommandResultCallback,
+ *     not merely the absence of an exception. Rejected or incomplete commands
+ *     are logged, do not increment backups and do not consume the cooldown.
+ *  Z. before an optional pre-freeze save, the host probes key save targets for
+ *     basic writability/lock problems. Warnings increment saveWarnings and are
+ *     observable in status; they never block the freeze or replace backups.
  */
 public final class StasisController {
 
@@ -146,6 +163,7 @@ public final class StasisController {
     private long freezeCount;
     private long failureCount;
     private long backupCount;
+    private long saveWarningCount;
     private long totalFrozenNanos;
 
     /** Adapter around the real Minecraft server; no game types leak into tests. */
@@ -178,10 +196,50 @@ public final class StasisController {
         }
 
         @Override
-        public void runConsoleCommand(String command) {
-            server.getCommands().performPrefixedCommand(
-                server.createCommandSourceStack(), command
-            );
+        public String probeSaveTargets() {
+            Path worldDirectory = server.getWorldPath(LevelResource.ROOT);
+            Path temporary = null;
+            try {
+                temporary = Files.createTempFile(worldDirectory, ".serverstasis-save-probe-", ".tmp");
+                Files.write(temporary, new byte[] {0});
+            } catch (IOException | RuntimeException exception) {
+                return "world directory write probe failed (" + describe(exception) + ")";
+            } finally {
+                if (temporary != null) {
+                    try {
+                        Files.deleteIfExists(temporary);
+                    } catch (IOException ignored) {
+                        // Best-effort cleanup only; a probe file must not block freezing.
+                    }
+                }
+            }
+
+            Path levelData = server.getWorldPath(LevelResource.LEVEL_DATA_FILE);
+            Path oldLevelData = server.getWorldPath(LevelResource.OLD_LEVEL_DATA_FILE);
+            for (Path path : new Path[] {levelData, oldLevelData}) {
+                if (path == oldLevelData && !Files.exists(path)) {
+                    continue;
+                }
+                try (FileChannel ignored = FileChannel.open(path, StandardOpenOption.WRITE)) {
+                    // Opening for write without truncation verifies sharing/permission access.
+                } catch (IOException | RuntimeException exception) {
+                    return path.getFileName() + " write probe failed (" + describe(exception) + ")";
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public boolean runConsoleCommand(String command) {
+            AtomicBoolean accepted = new AtomicBoolean(false);
+            CommandResultCallback callback = (success, result) -> accepted.set(success);
+            CommandSourceStack source = server.createCommandSourceStack().withCallback(callback);
+            server.getCommands().performPrefixedCommand(source, command);
+            return accepted.get();
+        }
+
+        private static String describe(Exception exception) {
+            return exception.getClass().getSimpleName() + ": " + exception.getMessage();
         }
     }
 
@@ -216,6 +274,7 @@ public final class StasisController {
         this.freezeCount = 0L;
         this.failureCount = 0L;
         this.backupCount = 0L;
+        this.saveWarningCount = 0L;
         this.totalFrozenNanos = 0L;
 
         LOGGER.info("[ServerStasis] Controller started.");
@@ -228,8 +287,8 @@ public final class StasisController {
 
         try {
             if (ownsFreeze) finishFreeze(clock.getAsLong());
-            LOGGER.info("[ServerStasis] Stopping. Freezes={}, failures={}, backups={}.",
-                freezeCount, failureCount, backupCount);
+            LOGGER.info("[ServerStasis] Stopping. Freezes={}, failures={}, backups={}, saveWarnings={}.",
+                freezeCount, failureCount, backupCount, saveWarningCount);
         } finally {
             clearSession();
         }
@@ -451,19 +510,41 @@ public final class StasisController {
 
         // Fix I: a throwing save must not abort the freeze either.
         if (config.save()) {
+            // Vanilla's saveEverything() boolean can stay true even when a
+            // level-data write/rename already failed. Probe the practical save
+            // targets first and make any detected risk visible to operators.
+            try {
+                String problem = host.probeSaveTargets();
+                if (problem != null) {
+                    saveWarningCount++;
+                    LOGGER.warn(
+                        "[ServerStasis] Pre-freeze save readiness warning: {}. Save may fail or be incomplete; continuing to freeze. Check disk health, permissions and backups. saveWarnings={}.",
+                        problem, saveWarningCount
+                    );
+                }
+            } catch (RuntimeException exception) {
+                saveWarningCount++;
+                LOGGER.warn(
+                    "[ServerStasis] Pre-freeze save readiness probe threw {}: {}. Save may be unreliable; continuing to freeze. saveWarnings={}.",
+                    exception.getClass().getSimpleName(), exception.getMessage(), saveWarningCount
+                );
+            }
             try {
                 boolean saved = host.saveEverything();
 
                 if (!saved) {
                     // Round 2 fix: a failed save must not block the freeze.
+                    saveWarningCount++;
                     LOGGER.warn(
-                        "[ServerStasis] Pre-freeze save reported failure, continuing to freeze."
+                        "[ServerStasis] Pre-freeze save reported failure, continuing to freeze. saveWarnings={}. Do not rely on this save as a backup.",
+                        saveWarningCount
                     );
                 }
             } catch (RuntimeException exception) {
+                saveWarningCount++;
                 LOGGER.warn(
-                    "[ServerStasis] Pre-freeze save threw {}: {}, continuing to freeze.",
-                    exception.getClass().getSimpleName(), exception.getMessage()
+                    "[ServerStasis] Pre-freeze save threw {}: {}, continuing to freeze. saveWarnings={}. Do not rely on this save as a backup.",
+                    exception.getClass().getSimpleName(), exception.getMessage(), saveWarningCount
                 );
             }
         }
@@ -487,9 +568,10 @@ public final class StasisController {
     /**
      * Runs the configured console command after a successful auto-freeze.
      * The command is optional and disabled by default. The cooldown is based
-     * on the last successful backup, so a failed command is eligible again at
-     * the next freeze. Backup failures are logged without incrementing the
-     * controller failure count, changing state, or undoing ownership.
+     * on the last callback-confirmed successful backup, so a rejected or failed
+     * command is eligible again at the next freeze. Command rejections/failures
+     * are logged without incrementing the controller failure count, changing
+     * state, or undoing ownership.
      */
     private void runIdleBackup(long now) {
         if (!config.backup()) {
@@ -507,17 +589,24 @@ public final class StasisController {
         }
 
         try {
-            host.runConsoleCommand(command);
+            boolean accepted = host.runConsoleCommand(command);
+            if (!accepted) {
+                LOGGER.warn(
+                    "[ServerStasis] Idle backup command '{}' was rejected by Minecraft; the world remains frozen. Total backups unchanged={}; cooldown not started.",
+                    command, backupCount
+                );
+                return;
+            }
             lastBackup = now;
             backupCount++;
             LOGGER.info(
-                "[ServerStasis] Idle backup command '{}' executed. Total backups={}.",
+                "[ServerStasis] Idle backup command '{}' accepted by Minecraft. Total backups={}; cooldown started.",
                 command, backupCount
             );
         } catch (RuntimeException exception) {
             LOGGER.warn(
-                "[ServerStasis] Idle backup command '{}' failed ({}: {}); the world remains frozen.",
-                command, exception.getClass().getSimpleName(), exception.getMessage()
+                "[ServerStasis] Idle backup command '{}' failed ({}: {}); the world remains frozen. Total backups unchanged={}; cooldown not started.",
+                command, exception.getClass().getSimpleName(), exception.getMessage(), backupCount
             );
         }
     }
@@ -602,6 +691,7 @@ public final class StasisController {
             + ", freezes=" + freezeCount
             + ", failures=" + failureCount
             + ", backups=" + backupCount
+            + ", saveWarnings=" + saveWarningCount
             + ", currentFrozenSeconds=" + current / SECOND
             + ", totalFrozenSeconds=" + total
             + ", frozenSeconds=" + total;

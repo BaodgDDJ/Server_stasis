@@ -3,7 +3,7 @@ package com.hro.serverstasis;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * Server Stasis 1.2.1
+ * Server Stasis 1.2.2
  *
  * NOTE: SPEC must stay the LAST field assigned in the static block.
  * Java runs static initialisers in declaration order, so moving

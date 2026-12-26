@@ -365,7 +365,7 @@ class StasisControllerTest {
 
         assertState("AUTO_FROZEN");
         assertTrue(host.frozen);
-        assertStatus("freezes=1", "failures=0");
+        assertStatus("freezes=1", "failures=0", "saveWarnings=1");
         assertEquals(1, host.saveCalls);
     }
 
@@ -378,7 +378,35 @@ class StasisControllerTest {
 
         assertState("AUTO_FROZEN");
         assertTrue(host.frozen);
-        assertStatus("freezes=1", "failures=0");
+        assertStatus("freezes=1", "failures=0", "saveWarnings=1");
+    }
+
+    @Test
+    void saveTargetProbeWarningIsObservableButDoesNotBlockFreezeOrTheActualSaveAttempt() {
+        launch(new StasisSettings(true, 0, 0, 30, true, true, 0, false));
+        host.saveProbeIssue = "level.dat write probe failed (FileSystemException: locked)";
+
+        tick();
+
+        assertState("AUTO_FROZEN");
+        assertTrue(host.frozen, "a save readiness warning must not block freezing");
+        assertEquals(1, host.saveProbeCalls);
+        assertEquals(1, host.saveCalls, "the actual save is still attempted after a warning");
+        assertStatus("freezes=1", "failures=0", "saveWarnings=1", "backups=0");
+    }
+
+    @Test
+    void saveTargetProbeExceptionIsNonFatalAndCountsAsAWarning() {
+        launch(new StasisSettings(true, 0, 0, 30, true, true, 0, false));
+        host.saveProbeFailure = new IllegalStateException("probe unavailable");
+
+        tick();
+
+        assertState("AUTO_FROZEN");
+        assertTrue(host.frozen);
+        assertEquals(1, host.saveProbeCalls);
+        assertEquals(1, host.saveCalls);
+        assertStatus("freezes=1", "failures=0", "saveWarnings=1");
     }
 
     @Test
@@ -573,7 +601,7 @@ class StasisControllerTest {
         assertEquals(List.of("backup create"), host.commands);
         assertTrue(host.frozenWhenCommandRan, "the backup command must see the frozen world");
         assertStatus("freezes=1", "failures=0", "backups=1", "ownsFreeze=true",
-            "currentFrozenSeconds=0", "totalFrozenSeconds=0", "frozenSeconds=0");
+            "saveWarnings=0", "currentFrozenSeconds=0", "totalFrozenSeconds=0", "frozenSeconds=0");
     }
 
     @Test
@@ -666,6 +694,34 @@ class StasisControllerTest {
     }
 
     @Test
+    void rejectedBackupCommandIsNotCountedAndDoesNotStartTheCooldown() {
+        launch(idleBackup(true, "backup start", 3600));
+        host.commandAccepted = false;
+
+        tick();
+
+        assertState("AUTO_FROZEN");
+        assertTrue(host.frozen);
+        assertStatus("freezes=1", "failures=0", "backups=0", "ownsFreeze=true");
+        assertEquals(List.of("backup start"), host.commands);
+
+        tick(); // still frozen: rejected command is not retried in a loop
+        assertEquals(1, host.commands.size());
+
+        host.commandAccepted = true;
+        host.players = 1;
+        controller.playerJoined();
+        host.players = 0;
+        controller.playerLeft();
+        clock.advanceSeconds(1); // far inside 3600s: proves rejection did not start the cooldown
+        tick();
+
+        assertState("AUTO_FROZEN");
+        assertStatus("freezes=2", "failures=0", "backups=1");
+        assertEquals(List.of("backup start", "backup start"), host.commands);
+    }
+
+    @Test
     void backupRunsAfterPreFreezeSaveAndFreezeTransition() {
         launch(new StasisSettings(true, 0, 0, 30, true, true, 0, false, true, "save-all", 1800));
 
@@ -705,8 +761,12 @@ class StasisControllerTest {
         private RuntimeException freezeFailure;
         private RuntimeException unfreezeFailure;
         private RuntimeException commandFailure;
+        private boolean commandAccepted = true;
         private final List<String> commands = new ArrayList<>();
         private boolean frozenWhenCommandRan;
+        private String saveProbeIssue;
+        private RuntimeException saveProbeFailure;
+        private int saveProbeCalls;
 
         @Override
         public int playerCount() {
@@ -739,12 +799,22 @@ class StasisControllerTest {
         }
 
         @Override
-        public void runConsoleCommand(String command) {
+        public String probeSaveTargets() {
+            saveProbeCalls++;
+            if (saveProbeFailure != null) {
+                throw saveProbeFailure;
+            }
+            return saveProbeIssue;
+        }
+
+        @Override
+        public boolean runConsoleCommand(String command) {
             commands.add(command);
             frozenWhenCommandRan = frozen;
             if (commandFailure != null) {
                 throw commandFailure;
             }
+            return commandAccepted;
         }
     }
 
