@@ -107,9 +107,9 @@
           <p class="hero-kicker">世界に、静かな休息を。</p>
           <p class="hero-lede">Minecraft 1.21.1向けの軽量なサーバー側MOD。最後のプレイヤーがログアウトすると、Server Stasisは静かにワールドのティックを凍結します。誰かが戻った瞬間、すべてが即座に動き出します。</p>
           <div class="hero-cta">
-            <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.1/serverstasis-1.2.1.jar" target="_blank" rel="noopener noreferrer">
+            <a class="primary-btn" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.2/serverstasis-1.2.2.jar" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
-              v1.2.1をダウンロード
+              v1.2.2をダウンロード
             </a>
             <a class="secondary-btn" href="#versions">
               2つのリリースラインを見る
@@ -161,7 +161,7 @@
       </div>
 
       <div class="container hero-stats reveal">
-        <div class="stat"><strong>31</strong><span>決定論的ユニットテスト</span></div>
+        <div class="stat"><strong>34</strong><span>決定論的ユニットテスト</span></div>
         <div class="stat"><strong>2<span class="stat-times">×</span></strong><span>OSビルドマトリクス</span></div>
         <div class="stat"><strong>0</strong><span>クライアント側のインストール</span></div>
         <div class="stat"><strong>MIT</strong><span>オープンソース・MIT</span></div>
@@ -239,7 +239,7 @@
             </div>
           </article>
         </div>
-        <p class="features-footnote reveal">主要なコマンドと設定は、メンテナンス中の両方のリリースラインで共通です。V1.2.1では、アイドル時のバックアップを任意で有効にするフックが追加されました。</p>
+        <p class="features-footnote reveal">主要なコマンドと設定は、メンテナンス中の両方のリリースラインで共通です。V1.2.2では、アイドル時のバックアップを任意で有効にするフックが追加されました。</p>
       </div>
     </section>
 
@@ -262,7 +262,7 @@
             </li>
             <li class="step">
               <span class="step-num">03</span>
-              <div><h3>凍結、あるいは再試行</h3><p>カウントダウンが終わると、設定に応じてワールドを保存し、ティックループを凍結します。V1.2.1では、この後に設定したバックアップコマンドを、クールダウンに従って実行できます。凍結に失敗した場合は、間隔を空けて安全に再試行します。</p></div>
+              <div><h3>凍結、あるいは再試行</h3><p>カウントダウンが終わると、設定に応じてワールドを保存し、ティックループを凍結します。V1.2.2では、この後に設定したバックアップコマンドを、クールダウンに従って実行できます。凍結に失敗した場合は、間隔を空けて安全に再試行します。</p></div>
             </li>
             <li class="step">
               <span class="step-num">04</span>
@@ -342,7 +342,7 @@
           <article class="install-step reveal">
             <span class="install-num">2</span>
             <h3>mods/に配置</h3>
-            <p><code>serverstasis-1.2.1.jar</code>（または1.1.0メンテナンスビルド）を、NeoForgeサーバーの<code>mods/</code>フォルダーに配置します。</p>
+            <p><code>serverstasis-1.2.2.jar</code>（または1.1.0メンテナンスビルド）を、NeoForgeサーバーの<code>mods/</code>フォルダーに配置します。</p>
           </article>
           <article class="install-step reveal">
             <span class="install-num">3</span>
@@ -366,10 +366,10 @@
             <div class="version-aurora" aria-hidden="true"></div>
             <div class="version-topline">
               <span class="version-badge version-badge--latest">最新 · 推奨</span>
-              <span class="version-vcode">v1.2.1</span>
+              <span class="version-vcode">v1.2.2</span>
             </div>
-            <h3>Server Stasis 1.2.1</h3>
-            <p class="version-desc">最新リリース。アイドル時のバックアップを任意で有効にするフックを追加しました。自動凍結に成功すると、設定したコンソールコマンドを実行でき、クールダウンは設定可能で、バックアップ回数も観測できます。NeoForge 21.1.268に対してビルドされ、Minecraft 1.21.1–1.21.xへの対応を宣言しています。</p>
+            <h3>Server Stasis 1.2.2</h3>
+            <p class="version-desc">信頼性の修正リリースです。アイドルバックアップは Minecraft が受け入れたことを確認したコマンドだけを成功として数え、凍結前の保存プローブは保存先がロックまたは書き込み不可のときに事前警告します。NeoForge 21.1.268 に対してビルドされ、Minecraft 1.21.1–1.21.x への対応を宣言しています。</p>
             <p class="version-tagline">新規導入や、NeoForge 21.1.xの新しいベースラインで運用するサーバーのために。</p>
             <ul class="version-tags">
               <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>Minecraft [1.21.1, 1.22)</li>
@@ -377,15 +377,15 @@
               <li><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>JDK 21 · Gradle 8.14.3</li>
             </ul>
             <div class="version-actions">
-              <a class="primary-btn primary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.1/serverstasis-1.2.1.jar" target="_blank" rel="noopener noreferrer">
+              <a class="primary-btn primary-btn--small" href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.2/serverstasis-1.2.2.jar" target="_blank" rel="noopener noreferrer">
                 <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 20h14"/></svg>
-                v1.2.1をダウンロード
+                v1.2.2をダウンロード
               </a>
-              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.1" target="_blank" rel="noopener noreferrer">リリースノート<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+              <a class="text-link" href="https://github.com/BaodgDDJ/Server_stasis/releases/tag/v1.2.2" target="_blank" rel="noopener noreferrer">リリースノート<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
             </div>
             <div class="version-foot">
-              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.1/serverstasis-1.2.1.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>SHA-256チェックサム</a>
-              <span class="version-stats">31 tests · 2 OS · MIT</span>
+              <a href="https://github.com/BaodgDDJ/Server_stasis/releases/download/v1.2.2/serverstasis-1.2.2.jar.sha256" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="m9 12 2 2 4-4"/></svg>SHA-256チェックサム</a>
+              <span class="version-stats">34 tests · 2 OS · MIT</span>
             </div>
           </article>
 
@@ -418,7 +418,7 @@
 
         <div class="upgrade-note reveal">
           <div class="upgrade-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg></div>
-          <div><h3>どちらを選べばいいか迷ったら？</h3><p>新規導入ならV1.2.1から始めましょう。V1.1.0は、オリジナルのベースラインのまま引き続き完全にサポートされます。どちらのラインにも検証済みのjarとチェックサムが付属しており、V1.2ラインは現在31件の決定論的ユニットテストを備えています。</p></div>
+          <div><h3>どちらを選べばいいか迷ったら？</h3><p>新規導入ならV1.2.2から始めましょう。V1.1.0は、オリジナルのベースラインのまま引き続き完全にサポートされます。どちらのラインにも検証済みのjarとチェックサムが付属しており、V1.2ラインは現在34件の決定論的ユニットテストを備えています。</p></div>
         </div>
       </div>
     </section>
@@ -435,7 +435,7 @@
           <div class="quality-list">
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-              <div><h3>31件の決定論的ユニットテスト</h3><p>コントローラーは、時計と設定を注入できる小さなホストポートの背後で動作します。状態遷移は、Minecraftを起動することなく、素のJVM上でテストされます。</p></div>
+              <div><h3>34件の決定論的ユニットテスト</h3><p>コントローラーは、時計と設定を注入できる小さなホストポートの背後で動作します。状態遷移は、Minecraftを起動することなく、素のJVM上でテストされます。</p></div>
             </article>
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
@@ -447,7 +447,7 @@
             </article>
             <article class="quality-item reveal">
               <span class="quality-check"><svg viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
-              <div><h3>実際の専用サーバーでのスモークテスト</h3><p>両方のラインを、実際のヘッドレスNeoForgeサーバーで動かして検証しました。自動凍結、凍結後のスケジューリング、コマンド、凍結時間の統計、正常なシャットダウンまで確認しています。V1.2.1のスモーク実行では、アイドルバックアップコマンドとそのクールダウンも試しています。</p></div>
+              <div><h3>実際の専用サーバーでのスモークテスト</h3><p>両方のラインを、実際のヘッドレスNeoForgeサーバーで動かして検証しました。自動凍結、凍結後のスケジューリング、コマンド、凍結時間の統計、正常なシャットダウンまで確認しています。V1.2.2のスモーク実行では、アイドルバックアップコマンドとそのクールダウンも試しています。</p></div>
             </article>
           </div>
         </div>
@@ -458,12 +458,12 @@
             <div class="evidence-bar"><div class="window-dots" aria-hidden="true"><span></span><span></span><span></span></div><span>検証スナップショット</span></div>
             <div class="evidence-lines">
               <p><span class="ev-prompt">$</span> gradlew clean build</p>
-              <p><span class="ev-ok">✓</span> <span>ユニットテスト 31 / 31 合格</span><b>PASS</b></p>
+              <p><span class="ev-ok">✓</span> <span>ユニットテスト 34 / 34 合格</span><b>PASS</b></p>
               <p><span class="ev-ok">✓</span> <span>verifyJar 合格 · 成果物のチェックサム検証済み</span><b>PASS</b></p>
               <p><span class="ev-ok">✓</span> <span>Ubuntu + Windows CI · 成功</span><b>PASS</b></p>
               <p><span class="ev-ok">✓</span> <span>専用サーバー · 凍結 → 再開 → 正常終了</span><b>PASS</b></p>
               <div class="evidence-contract">
-                <span>serverstasis-1.2.1.jar</span><span class="contract-line"></span><span>SHA-256</span><span class="contract-line"></span><span class="ev-ok">verified</span>
+                <span>serverstasis-1.2.2.jar</span><span class="contract-line"></span><span>SHA-256</span><span class="contract-line"></span><span class="ev-ok">verified</span>
               </div>
             </div>
           </div>
@@ -471,7 +471,7 @@
             <div class="honesty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3z"/><path d="M12 8v5m0 3h.01"/></svg></div>
             <div>
               <h3>限界も、正直に。</h3>
-              <p>第三者のバックアップが正常に完了すること、実際のクライアントでのログイン、ディスクI/O障害の注入、不正な形式のTOMLでの起動、大規模なMODパックとの共存。これらは実証されるまで、手動テスト計画に残されています。リポジトリには、何が合格し、何がまだテストされていないかが記録されています。</p>
+              <p>1つのバックアップMODについてエンドツーエンドの実機検証を行いましたが、他のサードパーティMODの完了保証、実際のクライアントでのログイン、ディスク満杯やハードウェア障害、さまざまな破損TOMLでの起動、大規模MODパックとの共存は引き続き手動テスト計画に残っています。凍結前の保存プローブと saveWarnings は見落としを減らしますが、保存やバックアップの完全性を保証するものではありません。リポジトリには、合格した項目と未検証の項目が記録されています。</p>
               <div class="honesty-links">
                 <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/TEST_PLAN.md" target="_blank" rel="noopener noreferrer">テスト計画を読む<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
                 <a href="https://github.com/BaodgDDJ/Server_stasis/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">変更履歴を読む<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
@@ -530,7 +530,7 @@
         <p class="footer-tagline">空のときは静かに。あなたが戻れば、すぐに。</p>
       </div>
       <div class="footer-meta">
-        <a class="footer-release" href="https://github.com/BaodgDDJ/Server_stasis/releases/latest" target="_blank" rel="noopener noreferrer"><span></span>最新リリース：v1.2.1</a>
+        <a class="footer-release" href="https://github.com/BaodgDDJ/Server_stasis/releases/latest" target="_blank" rel="noopener noreferrer"><span></span>最新リリース：v1.2.2</a>
         <p>MIT License · オリジナルMOD：Hrodebert81 · メンテナンス：BaodgDDJとコントリビューター</p>
         <p class="footer-quiet">トラッカーなし。外部フォントなし。静かなMODを紹介する、小さなページ。</p>
       </div>

@@ -18,9 +18,19 @@ interface StasisHost {
     boolean saveEverything();
 
     /**
-     * Executes a configured console command on behalf of the idle-backup
-     * hook. Implementations may throw a runtime exception on failure; the
-     * controller treats such a failure as non-fatal to the freeze.
+     * Performs a non-destructive readiness check before a pre-freeze save.
+     * Returns {@code null} when the basic save targets appear writable, or a
+     * short diagnostic when a lock, permission, read-only or disk problem was
+     * detected. The controller only logs this risk and still attempts the save.
      */
-    void runConsoleCommand(String command);
+    String probeSaveTargets();
+
+    /**
+     * Executes a configured console command on behalf of the idle-backup
+     * hook. Returns {@code true} only when Minecraft reports that the command
+     * was accepted, {@code false} when it was rejected, and may throw a
+     * runtime exception on failure. The controller treats all non-accepted
+     * outcomes as non-fatal to the freeze and does not start the cooldown.
+     */
+    boolean runConsoleCommand(String command);
 }

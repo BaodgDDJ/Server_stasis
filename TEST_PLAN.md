@@ -1,7 +1,41 @@
-# Server Stasis 1.2.1 测试计划
+# Server Stasis 1.2.2 测试计划
 
 > 说明：本文件用于持续跟进测试进度。每完成一项请把 `[ ]` 改成 `[x]`，
 > 并在「实测记录」里补上日期、现象与结论。需要我协助时直接说一声。
+
+---
+
+## 1.2.2 修复补丁验证快照（2026-12-26，本机验证候选）
+
+> 范围：针对 2026-12-25 晚 V1.2.1 发布后实测发现的两项限制——错误/拒绝命令被误计为备份成功，以及原版保存错误可能被 `saveEverything` 布尔吞掉。V1.2.2 不新增配置键，不改变默认冻结策略。**本快照记录本机源码/测试/真实回归；远端 PR、CI、tag 与 Release 证据在发布后补记。** 历史 V1.2.1、1.2.0 证据保留在下方。
+
+### 设计变更与验收标准
+
+| 修复 | 实现 | 验收标准 |
+|---|---|---|
+| 备份命令接受确认 | `StasisHost.runConsoleCommand` 返回 boolean；`MinecraftHost` 用 `CommandSourceStack.withCallback` 绑定 `CommandResultCallback`，由 `onResult(success,result)` 捕获真实接受结果 | 错误/被拒绝命令返回 false：只 WARN，不增加 `backups`、不设置 `lastBackup`/不启动冷却、不解冻、不改 failures；之后被接受可立即在下一冻结执行；异常同样不启动冷却 |
+| 保存目标风险探测 | `StasisHost.probeSaveTargets()`；真实端在世界目录创建临时文件实际写1字节并清理，再以 `FileChannel.open(path, WRITE)` 不截断探测 `level.dat` 与存在的 `level.dat_old`；控制器保存前调用 | 返回非空诊断或探测异常：发出专属 readiness WARN、`saveWarnings` 递增、仍尝试保存并冻结；`saveEverything` false/throw 也递增 `saveWarnings` 且保留 WARN；不改变状态机 ownership/failures |
+| 可观测性 | `/stasis status`、`Stopping` 日志新增 `saveWarnings`；备份日志改为 `accepted by Minecraft`/`rejected by Minecraft` | 旧字段保留，`backups` 表示回调接受的次数，`saveWarnings` 独立于 `failures`；探测通过不宣称存档/备份必然完整 |
+
+### 已实际执行的本机检查
+
+| 检查 | 命令/范围 | 结果 |
+|---|---|---|
+| 控制器单元测试（新增3） | `gradlew.bat test`；JUnit Jupiter 5.11.4；伪时钟/伪主机 | **33 / 33 PASSED**：拒绝命令不计成功不耗冷却、下一冻结成功可执行；probe 返回问题仍保存且 `saveWarnings=1`；probe 抛异常仍保存且 `saveWarnings=1`；保存 false/throw 断言 `saveWarnings=1` |
+| 生成版本守卫 | `BuildInfoTest`；Gradle `serverstasis.expectedVersion` | **1 / 1 PASSED**：生成 `BuildInfo.VERSION=1.2.2` 与 project.version 一致 |
+| 无缓存清洁编译与门禁 | `gradlew.bat clean check --no-daemon --offline --console=plain --init-script <本机镜像>`；Windows/JDK21/Gradle8.14.3/NeoForge21.1.268 | 初检 **BUILD SUCCESSFUL**（13s）；`generateBuildInfo`/`generateModMetadata`/compile/test/verifyJar 通过，无编译错误/警告 |
+| 可重现双轮清洁构建 | 连续两轮 `clean build --no-daemon --offline --no-build-cache --rerun-tasks`；再次运行全部测试、verifyJar、jar、sourcesJar | **两轮均 BUILD SUCCESSFUL**（均 exit0）；每轮34项测试全部通过，主 Jar均1,587,028字节、SHA-256均为 `4ebf66d68572d4ac6fa4e2e78eb2dad96af58471f429b25ee5f96c9b2d5a8020`；源码Jar1,579,973字节与校验和生成。`v122-repro-build1.log`、`v122-repro-build2.log`。官方 Linux/Win CI哈希以发布后补记与Release `.sha256`为准 |
+| 真实错误命令回归 | 独立 NeoForge21.1.268 安装 `work/standalone-server-v122-regression`，mods 放本机V1.2.2 Jar + Simple Backups `1.21-4.0.30`；配置错误 `backupCommand="backup start"`、`saveBeforeFreeze=false`、delay3/grace0/interval5/debugtrue、cooldown3600 | 08:37:56 冻结后原版输出 `Unknown or incomplete command ... backup start<--[HERE]`；V1.2.2 立即 WARN `Idle backup command 'backup start' was rejected by Minecraft; ... Total backups unchanged=0; cooldown not started.`；08:38:02 RCON status `AUTO_FROZEN, freezes=1, failures=0, backups=0, saveWarnings=0`；无任何归档。**错误命令误计成功已修复** |
+| 真实正确命令/冷却回归 | 保持服务器运行，将配置热改为 `simplebackups backup start`（真实命令由 `/help simplebackups` 确认）；RCON `tick unfreeze` 触发第二、第三次冻结 | 08:38:11 `World frozen. Total freezes=2.` 后 V1.2.2 `accepted by Minecraft. Total backups=1; cooldown started.`；SimpleBackups `Backup started...`、`Backup completed in 0.060s (387.0 KB / 387.0 KB)`，归档396,362字节；08:38:16 status `freezes=2, backups=1`。08:38:32 第三冻结 status `freezes=3, failures=0, backups=1, saveWarnings=0`，`simplebackups/world/` 仍仅1归档 `world_2026-12-26_08-38-11.zip`。证明拒绝未消耗冷却、正确命令正常备份、成功后冷却生效。RCON stop 后任务 exit0 |
+| 真实锁文件保存风险回归 | 同 V1.2.2 回归实例重启，但重置配置 delay12/grace0/interval5/debugtrue/`saveBeforeFreeze=true`/`backupOnFreeze=false`；08:38:59.013–08:39:54.053 外部进程以 `FileShare.Read` 锁 `world/level.dat` | 08:39:15 V1.2.2 在调用原版保存前即 WARN：`Pre-freeze save readiness warning: level.dat write probe failed (FileSystemException: ...另一个程序正在使用此文件，进程无法访问...). Save may fail or be incomplete; continuing to freeze. Check disk health, permissions and backups. saveWarnings=1.`。随后原版按预期重复报重命名失败并 `aborting, progress might be lost`，仍进入 `World frozen`。08:39:27/08:39:57 RCON status 均为 `AUTO_FROZEN, frozen=true, ownsFreeze=true, freezes=1, failures=0, backups=0, saveWarnings=1`；探针 `.serverstasis-save-probe-*` 残留0；锁释放后 stop 于08:39:57 记录 `Stopping. Freezes=1, failures=0, backups=0, saveWarnings=1.` 并正常保存退出。**新增风险提示在真实 I/O 错误上可见且不阻断冻结** |
+
+> 原始本机日志（未提交）：`work/v122-check-initial.log`、`work/v122-regression-rejected-then-accepted.log`、`work/v122-rcon-after-reject.log`、`work/v122-rcon-second-freeze.log`、`work/v122-rcon-third-freeze-stop.log`、`work/v122-save-probe-locked.log`、`work/v122-rcon-save-warning*.log`、`work/v122-lock-held.txt`。两轮真实回归服务器均优雅退出，端口无残留。
+
+### 1.2.2 边界与未验证
+
+- 没有新增或重命名 TOML 键；已有 V1.2.1 配置可直接沿用。新增的 `saveWarnings` 是状态输出，不要求改配置。
+- `backups` 是 Minecraft 命令回调确认接受的次数，仍不等于第三方异步备份完成/可恢复；Simple Backups 在派发约1秒内自行完成，控制器不等待也不需要等待它。`saveWarnings` 是保存前可写性探测与保存 API 返回的风险信号，**不是存档校验器或备份**；未告警不代表未来一定无 I/O 错误。探测临时文件若删除失败不会阻断冻结。
+- 已实测单款 Simple Backups `21-4.0.30` 的创建/手动恢复与 V1.2.2 回调/冷却；其他备份模组、真实客户端/多玩家、真实磁盘写满/硬件损坏、崩溃恢复、200+模组/长期生产运行仍未验证。不得将本机验证写成生产全覆盖。
 
 ---
 
